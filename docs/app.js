@@ -131,3 +131,66 @@
   });
   inp.addEventListener('input',function(){render(inp.value)});
 })();
+
+(function(){
+  function setup(wrap){
+    var stage=wrap.querySelector('.topostage');
+    var rows=[].slice.call(wrap.querySelectorAll('tr.rt-row'));
+    var keys=[].slice.call(wrap.querySelectorAll('.topokey li'));
+    var btns=[].slice.call(wrap.querySelectorAll('.topobar button'));
+    var cur=null;
+
+    function clear(){
+      cur=null;
+      if(stage){stage.classList.remove('hl-trad','hl-sport','dim');}
+      rows.forEach(function(r){r.classList.remove('on')});
+      keys.forEach(function(k){k.classList.remove('on')});
+      btns.forEach(function(b){b.setAttribute('aria-pressed','false')});
+    }
+    function show(n,pro){
+      if(cur===n){clear();return;}
+      clear(); cur=n;
+      rows.forEach(function(r){ if(r.getAttribute('data-n')===n) r.classList.add('on'); });
+      keys.forEach(function(k){ if(k.getAttribute('data-n')===n) k.classList.add('on'); });
+      if(stage){
+        var cls = (pro==='trad'||pro==='mixed') ? 'hl-trad' : (pro==='sport'||pro==='toprope') ? 'hl-sport' : null;
+        if(cls && stage.querySelector('.l-'+cls.slice(3))){ stage.classList.add(cls,'dim'); }
+      }
+    }
+    rows.forEach(function(r){
+      r.addEventListener('click',function(e){
+        if(e.target.tagName==='A')return;
+        show(r.getAttribute('data-n'), r.getAttribute('data-p'));
+      });
+    });
+    keys.forEach(function(k){
+      k.addEventListener('click',function(){
+        show(k.getAttribute('data-n'), k.getAttribute('data-p'));
+        var t=rows.filter(function(r){return r.getAttribute('data-n')===k.getAttribute('data-n')})[0];
+        if(t&&window.innerWidth<900) t.scrollIntoView({block:'center',behavior:'smooth'});
+      });
+    });
+    btns.forEach(function(b){
+      b.addEventListener('click',function(){
+        var g=b.getAttribute('data-g');
+        var on=b.getAttribute('aria-pressed')==='true';
+        clear();
+        if(!on){
+          b.setAttribute('aria-pressed','true');
+          stage.classList.add('hl-'+g,'dim');
+          rows.forEach(function(r){
+            var p=r.getAttribute('data-p');
+            var m=(g==='trad')?(p==='trad'||p==='mixed'):(p==='sport'||p==='toprope');
+            if(m)r.classList.add('on');
+          });
+          keys.forEach(function(k){
+            var p=k.getAttribute('data-p');
+            var m=(g==='trad')?(p==='trad'||p==='mixed'):(p==='sport'||p==='toprope');
+            if(m)k.classList.add('on');
+          });
+        }
+      });
+    });
+  }
+  document.querySelectorAll('.cragwrap').forEach(setup);
+})();
