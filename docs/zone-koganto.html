@@ -11,16 +11,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
+<link rel="stylesheet" href="vendor/leaflet.css">
 </head><body><header class="mast"><div class="wrap">
 <a class="mark" href="index.html">OTARU <span>赤岩</span></a>
 <nav class="mnav">
 <a href="index.html">Guide</a>
 <a href="routes.html">Routes</a>
 <a href="access.html">Access</a>
+<a href="map.html">Map</a>
 <a href="history.html" class="opt">History</a>
 <a href="pages.html" class="opt">Scans</a>
+<button class="searchbtn" aria-label="Search the guide"><span>Search</span> <kbd>/</kbd></button>
 </nav></div></header>
+<div id="sr" role="dialog" aria-modal="true" aria-label="Search">
+ <div class="sbox">
+  <input type="search" placeholder="Search routes, crags, grades… (English or 日本語)" aria-label="Search query" autocomplete="off">
+  <div class="sres"></div>
+  <div class="shint"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+ </div>
+</div>
 <div class="hero zone">
   <img class="hero-img" src="img/web/east-small-01.jpg" alt="">
   <div class="hero-shade"></div>
@@ -119,9 +128,48 @@
 <tbody><tr data-k="free" data-b="f6a" data-z="" data-s="1 nakayama hang 中山ハング 6b 5.10c tr"><td class="kcell"><i style="--k:var(--free)"></i></td><td class="rnum">1</td><td class="rname">Nakayama Hang <span class="stars">★</span><span class="ja">中山ハング</span></td><td class="rgrade">6b<span class="orig">5.10c Tr</span><div class="gbar" style="--k:var(--free)"><i style="left:26%"></i></div></td><td class="rlen"></td><td class="rnote">The 1984 historic testpiece: right-hand pocket to the “nose” hold, side-crimp body raise, right-foot knee-bar in the corner, left undercling to a pocket finish. Left side off-limits.</td></tr><tr data-k="free" data-b="f6c" data-z="" data-s="2 trujon トルージョン 6c 5.11a tr"><td class="kcell"><i style="--k:var(--free)"></i></td><td class="rnum">2</td><td class="rname">Trujon <span class="ja">トルージョン</span></td><td class="rgrade">6c<span class="orig">5.11a Tr</span><div class="gbar" style="--k:var(--free)"><i style="left:37%"></i></div></td><td class="rlen"></td><td class="rnote">Right line, pocket-links leftwards under the roof into Nakayama Hang. Double-undercling exit.</td></tr></tbody></table>
 <div class="figs"><figure class="fig"><img src="img/web/east-small-13.jpg" data-full="img/full/east-small-13.jpg" alt="Nakayama Hang — p. 56" loading="lazy" width="1100"><figcaption>Nakayama Hang — p. 56</figcaption></figure></div>
 </div></details>
+  <div class="shead" style="margin-top:44px"><h2>Where these crags are</h2><span class="n">3 pins · 0 verified</span></div><div id="map" class="mini"></div><div class="maplegend"><span><i style="background:#E2872A"></i>Eastern Small Towers</span><span><i style="background:#16211F"></i>Parking</span><span><i class="dash"></i>dashed = approximate</span><span style="margin-left:auto"><a href="map.html" style="color:var(--sea-2)">All zones on one map →</a></span></div>
   <div class="pn"><a href="zone-towers.html" style="--zc2:#6B6478"><small>← Previous zone</small><b>Three Rock Towers</b></a><a href="zone-ridges.html" style="--zc2:#D33F58"><small>Next zone →</small><b>Eastern Towers &amp; Ridges</b></a></div>
  </div>
-</section><footer><div class="wrap"><div class="fgrid">
+</section><script src="vendor/leaflet.js"></script>
+<script>window.MAPPTS=[{"lat": 43.235890213595994, "lng": 140.99169552326202, "c": "#E2872A", "a": "near", "z": "Eastern Small Towers", "items": [{"n": "Kannon-iwa", "u": "#kannon", "r": "2 routes"}, {"n": "Tricouni Rock", "u": "#tricouni", "r": "5 routes"}], "n": "2 crags"}, {"lat": 43.235918, "lng": 140.99522, "c": "#E2872A", "a": "near", "z": "Eastern Small Towers", "items": [{"n": "Yondan Terrace", "u": "#yondan", "r": "5 routes"}, {"n": "Koneko-iwa", "u": "#koneko", "r": "1 routes"}, {"n": "Neko-iwa", "u": "#neko", "r": "2 routes"}], "n": "3 crags"}, {"lat": 43.236763390485606, "lng": 140.99668380710972, "c": "#E2872A", "a": "near", "z": "Eastern Small Towers", "items": [{"n": "Uma-no-Se", "u": "#uma", "r": "4 routes"}, {"n": "Pinnacle Ridge", "u": "#pinnacle", "r": "4 routes"}, {"n": "East Chimney Rock", "u": "#east-chimney", "r": "10 routes"}, {"n": "Nakayama Hang", "u": "#nakayama", "r": "2 routes"}], "n": "4 crags"}, {"lat": 43.235890213595994, "lng": 140.99169552326202, "c": "#16211F", "a": "exact", "park": true, "n": "Akaiwa Pass parking", "z": "Start here", "items": []}];</script>
+<script>
+(function(){
+  var el=document.getElementById('map');
+  if(!el||typeof L==='undefined')return;
+  var pts=window.MAPPTS||[];
+  if(!pts.length)return;
+  var map=L.map(el,{scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  var group=[];
+  pts.forEach(function(p){
+    var icon=L.divIcon({
+      className:'', iconSize:[16,16], iconAnchor:[8,8],
+      html:'<div class="mpin '+(p.a==='exact'?'':'approx')+(p.park?' park':'')+'" style="background:'+p.c+'"></div>'
+    });
+    var m=L.marker([p.lat,p.lng],{icon:icon,title:p.n,zIndexOffset:(p.park?1000:0),riseOnHover:true}).addTo(map);
+    var body='<b>'+p.n+'</b>';
+    if(p.z) body+='<div class="acc">'+p.z+'</div>';
+    if(p.items&&p.items.length>1){
+      body+='<ul class="pl">'+p.items.map(function(i){
+        return '<li><a href="'+i.u+'">'+i.n+'</a> <span class="acc">'+i.r+'</span></li>';
+      }).join('')+'</ul>';
+    } else if(p.items&&p.items.length===1&&p.items[0].u){
+      body+='<div style="margin-top:5px"><a href="'+p.items[0].u+'">Open routes &rarr;</a></div>';
+    }
+    body+='<div class="acc" style="margin-top:8px">'+(p.a==='exact'?'Verified coordinates':'Approximate — nearest reference point')+'</div>';
+    body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps &rarr;</a></div>';
+    m.bindPopup(body,{maxWidth:290});
+    group.push(m);
+  });
+  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18));
+  map.once('focus',function(){map.scrollWheelZoom.enable()});
+  el.addEventListener('click',function(){map.scrollWheelZoom.enable()});
+})();
+</script><footer><div class="wrap"><div class="fgrid">
 <div><h4>Source</h4><p>Translated from the <em>Akaiwa Climbing Guidebook</em> (赤岩クライミングガイドブック), published 31 July 2014 by the Akaiwa Guidebook Council, representative Atsuhiko Tonohira. ISBN 978-4-89391-720-1.</p></div>
 <div><h4>Rights</h4><p>The Council released the guidebook as free PDF data in March 2026 and has given permission for this English edition. Copyright remains with the original authors. Commercial use requires their permission: <a href="mailto:tonohira@hotmail.com">tonohira@hotmail.com</a>.</p></div>
 <div><h4>Warning</h4><p>Climbing at Akaiwa is dangerous. Much fixed protection is decades-old rusted iron, several walls are actively collapsing, and the guidebook records seven fatalities. Neither the original authors nor this translation accept any liability. Carry a rack, test everything, wear a helmet.</p></div>

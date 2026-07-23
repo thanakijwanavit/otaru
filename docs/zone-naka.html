@@ -11,16 +11,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
+<link rel="stylesheet" href="vendor/leaflet.css">
 </head><body><header class="mast"><div class="wrap">
 <a class="mark" href="index.html">OTARU <span>赤岩</span></a>
 <nav class="mnav">
 <a href="index.html">Guide</a>
 <a href="routes.html">Routes</a>
 <a href="access.html">Access</a>
+<a href="map.html">Map</a>
 <a href="history.html" class="opt">History</a>
 <a href="pages.html" class="opt">Scans</a>
+<button class="searchbtn" aria-label="Search the guide"><span>Search</span> <kbd>/</kbd></button>
 </nav></div></header>
+<div id="sr" role="dialog" aria-modal="true" aria-label="Search">
+ <div class="sbox">
+  <input type="search" placeholder="Search routes, crags, grades… (English or 日本語)" aria-label="Search query" autocomplete="off">
+  <div class="sres"></div>
+  <div class="shint"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+ </div>
+</div>
 <div class="hero zone">
   <img class="hero-img" src="img/web/naka-01.jpg" alt="">
   <div class="hero-shade"></div>
@@ -118,9 +127,48 @@
 <tbody><tr data-k="boulder" data-b="other" data-z="" data-s="1 chokujō 直上 — a-g-c"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">1</td><td class="rname">Chokujō <span class="ja">直上</span></td><td class="rgrade">—<span class="orig">A-G-C</span></td><td class="rlen"></td><td class="rnote"></td></tr><tr data-k="boulder" data-b="other" data-z="" data-s="2 tarabagani タラバガニ — a-c-b"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">2</td><td class="rname">Tarabagani <span class="ja">タラバガニ</span></td><td class="rgrade">—<span class="orig">A-C-B</span></td><td class="rlen"></td><td class="rnote">“King Crab”</td></tr><tr data-k="boulder" data-b="other" data-z="" data-s="3 kanimodoki カニモドキ — a-a′-d-d′"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">3</td><td class="rname">Kanimodoki <span class="ja">カニモドキ</span></td><td class="rgrade">—<span class="orig">A-A′-D-D′</span></td><td class="rlen"></td><td class="rnote"></td></tr><tr data-k="boulder" data-b="other" data-z="" data-s="4 petit kanimodoki プチカニモドキ — a-bb′-f"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">4</td><td class="rname">Petit Kanimodoki <span class="ja">プチカニモドキ</span></td><td class="rgrade">—<span class="orig">A-BB′-F</span></td><td class="rlen"></td><td class="rnote"></td></tr><tr data-k="boulder" data-b="other" data-z="" data-s="5 hyōsetsumon 氷雪門 — aa′-b-ff′"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">5</td><td class="rname">Hyōsetsumon <span class="ja">氷雪門</span></td><td class="rgrade">—<span class="orig">AA′-B-FF′</span></td><td class="rlen"></td><td class="rnote">“Ice-Snow Gate”</td></tr><tr data-k="boulder" data-b="other" data-z="" data-s="6 kani-tarō カニ太郎 — h-g-f"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">6</td><td class="rname">Kani-Tarō <span class="ja">カニ太郎</span></td><td class="rgrade">—<span class="orig">H-G-F</span></td><td class="rlen"></td><td class="rnote"></td></tr><tr data-k="boulder" data-b="other" data-z="" data-s="7 kani-shōgun カニ将軍 — jj′-hh′-i-g-aa′-ff′"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">7</td><td class="rname">Kani-Shōgun <span class="ja">カニ将軍</span></td><td class="rgrade">—<span class="orig">JJ′-HH′-I-G-AA′-FF′</span></td><td class="rlen"></td><td class="rnote"></td></tr><tr data-k="boulder" data-b="other" data-z="" data-s="8 kani-tora カニトラ — jj′-hh′-i-g-aa′-kl"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">8</td><td class="rname">Kani-Tora <span class="ja">カニトラ</span></td><td class="rgrade">—<span class="orig">JJ′-HH′-I-G-AA′-KL</span></td><td class="rlen"></td><td class="rnote"></td></tr><tr data-k="boulder" data-b="other" data-z="" data-s="9 gyaku-tora 逆トラ — reverse of 8"><td class="kcell"><i style="--k:var(--rock)"></i></td><td class="rnum">9</td><td class="rname">Gyaku-Tora <span class="ja">逆トラ</span></td><td class="rgrade">—<span class="orig">reverse of 8</span></td><td class="rlen"></td><td class="rnote"></td></tr></tbody></table>
 <div class="figs"><figure class="fig"><img src="img/web/naka-11.jpg" data-full="img/full/naka-11.jpg" alt="Kani-iwa problems — p. 32" loading="lazy" width="1100"><figcaption>Kani-iwa problems — p. 32</figcaption></figure></div>
 </div></details>
+  <div class="shead" style="margin-top:44px"><h2>Where these crags are</h2><span class="n">2 pins · 2 verified</span></div><div id="map" class="mini"></div><div class="maplegend"><span><i style="background:#5DA33C"></i>Naka-Akaiwa</span><span><i style="background:#16211F"></i>Parking</span><span><i class="dash"></i>dashed = approximate</span><span style="margin-left:auto"><a href="map.html" style="color:var(--sea-2)">All zones on one map →</a></span></div>
   <div class="pn"><a href="zone-west.html" style="--zc2:#2E7FBF"><small>Next zone →</small><b>West Wall</b></a></div>
  </div>
-</section><footer><div class="wrap"><div class="fgrid">
+</section><script src="vendor/leaflet.js"></script>
+<script>window.MAPPTS=[{"lat": 43.236949, "lng": 140.989105, "c": "#5DA33C", "a": "exact", "z": "Naka-Akaiwa", "items": [{"n": "Tobira", "u": "#tobira", "r": "8 routes"}, {"n": "Naka-Chimney", "u": "#naka-chimney", "r": "2 routes"}, {"n": "Naka-Risu", "u": "#naka-risu", "r": "2 routes"}, {"n": "Double Band", "u": "#double-band", "r": "3 routes"}, {"n": "Kani-iwa", "u": "#kani-iwa", "r": "9 routes"}], "n": "5 crags"}, {"lat": 43.23697879831703, "lng": 140.98844323669013, "c": "#5DA33C", "a": "exact", "z": "Naka-Akaiwa", "items": [{"n": "Oku-Risu", "u": "#oku-risu", "r": "8 routes"}, {"n": "Karasu-iwa", "u": "#karasu-iwa", "r": "3 routes"}, {"n": "Oku-Chimney", "u": "#oku-chimney", "r": "11 routes"}, {"n": "Fireman", "u": "#fireman", "r": "5 routes"}], "n": "4 crags"}, {"lat": 43.235890213595994, "lng": 140.99169552326202, "c": "#16211F", "a": "exact", "park": true, "n": "Akaiwa Pass parking", "z": "Start here", "items": []}];</script>
+<script>
+(function(){
+  var el=document.getElementById('map');
+  if(!el||typeof L==='undefined')return;
+  var pts=window.MAPPTS||[];
+  if(!pts.length)return;
+  var map=L.map(el,{scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  var group=[];
+  pts.forEach(function(p){
+    var icon=L.divIcon({
+      className:'', iconSize:[16,16], iconAnchor:[8,8],
+      html:'<div class="mpin '+(p.a==='exact'?'':'approx')+(p.park?' park':'')+'" style="background:'+p.c+'"></div>'
+    });
+    var m=L.marker([p.lat,p.lng],{icon:icon,title:p.n,zIndexOffset:(p.park?1000:0),riseOnHover:true}).addTo(map);
+    var body='<b>'+p.n+'</b>';
+    if(p.z) body+='<div class="acc">'+p.z+'</div>';
+    if(p.items&&p.items.length>1){
+      body+='<ul class="pl">'+p.items.map(function(i){
+        return '<li><a href="'+i.u+'">'+i.n+'</a> <span class="acc">'+i.r+'</span></li>';
+      }).join('')+'</ul>';
+    } else if(p.items&&p.items.length===1&&p.items[0].u){
+      body+='<div style="margin-top:5px"><a href="'+p.items[0].u+'">Open routes &rarr;</a></div>';
+    }
+    body+='<div class="acc" style="margin-top:8px">'+(p.a==='exact'?'Verified coordinates':'Approximate — nearest reference point')+'</div>';
+    body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps &rarr;</a></div>';
+    m.bindPopup(body,{maxWidth:290});
+    group.push(m);
+  });
+  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18));
+  map.once('focus',function(){map.scrollWheelZoom.enable()});
+  el.addEventListener('click',function(){map.scrollWheelZoom.enable()});
+})();
+</script><footer><div class="wrap"><div class="fgrid">
 <div><h4>Source</h4><p>Translated from the <em>Akaiwa Climbing Guidebook</em> (赤岩クライミングガイドブック), published 31 July 2014 by the Akaiwa Guidebook Council, representative Atsuhiko Tonohira. ISBN 978-4-89391-720-1.</p></div>
 <div><h4>Rights</h4><p>The Council released the guidebook as free PDF data in March 2026 and has given permission for this English edition. Copyright remains with the original authors. Commercial use requires their permission: <a href="mailto:tonohira@hotmail.com">tonohira@hotmail.com</a>.</p></div>
 <div><h4>Warning</h4><p>Climbing at Akaiwa is dangerous. Much fixed protection is decades-old rusted iron, several walls are actively collapsing, and the guidebook records seven fatalities. Neither the original authors nor this translation accept any liability. Carry a rack, test everything, wear a helmet.</p></div>

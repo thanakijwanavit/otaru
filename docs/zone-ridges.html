@@ -11,16 +11,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
+<link rel="stylesheet" href="vendor/leaflet.css">
 </head><body><header class="mast"><div class="wrap">
 <a class="mark" href="index.html">OTARU <span>赤岩</span></a>
 <nav class="mnav">
 <a href="index.html">Guide</a>
 <a href="routes.html">Routes</a>
 <a href="access.html">Access</a>
+<a href="map.html">Map</a>
 <a href="history.html" class="opt">History</a>
 <a href="pages.html" class="opt">Scans</a>
+<button class="searchbtn" aria-label="Search the guide"><span>Search</span> <kbd>/</kbd></button>
 </nav></div></header>
+<div id="sr" role="dialog" aria-modal="true" aria-label="Search">
+ <div class="sbox">
+  <input type="search" placeholder="Search routes, crags, grades… (English or 日本語)" aria-label="Search query" autocomplete="off">
+  <div class="sres"></div>
+  <div class="shint"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+ </div>
+</div>
 <div class="hero zone">
   <img class="hero-img" src="img/web/east-ridges-01.jpg" alt="">
   <div class="hero-shade"></div>
@@ -128,9 +137,48 @@
 <tbody><tr data-k="free" data-b="f7b" data-z="" data-s="1 run toward the flash 閃光に向かって走れ 7c+ 5.12d"><td class="kcell"><i style="--k:var(--free)"></i></td><td class="rnum">1</td><td class="rname">Run Toward the Flash <span class="ja">閃光に向かって走れ</span></td><td class="rgrade">7c+<span class="orig">5.12d</span><div class="gbar" style="--k:var(--free)"><i style="left:74%"></i></div></td><td class="rlen"></td><td class="rnote">Thin cracks linked with delicate movement.</td></tr><tr data-k="free" data-b="f6a" data-z="" data-s="2 yansa-bayashi ヤンサ囃子 6a+ 5.10b"><td class="kcell"><i style="--k:var(--free)"></i></td><td class="rnum">2</td><td class="rname">Yansa-bayashi <span class="ja">ヤンサ囃子</span></td><td class="rgrade">6a+<span class="orig">5.10b</span><div class="gbar" style="--k:var(--free)"><i style="left:21%"></i></div></td><td class="rlen"></td><td class="rnote">Left-rising band, big pockets, back to centre and direct.</td></tr></tbody></table>
 
 </div></details>
+  <div class="shead" style="margin-top:44px"><h2>Where these crags are</h2><span class="n">1 pin · 1 verified</span></div><div id="map" class="mini"></div><div class="maplegend"><span><i style="background:#D33F58"></i>Eastern Towers &amp; Ridges</span><span><i style="background:#16211F"></i>Parking</span><span><i class="dash"></i>dashed = approximate</span><span style="margin-left:auto"><a href="map.html" style="color:var(--sea-2)">All zones on one map →</a></span></div>
   <div class="pn"><a href="zone-koganto.html" style="--zc2:#E2872A"><small>← Previous zone</small><b>Eastern Small Towers</b></a><a href="zone-bigwall.html" style="--zc2:#8A5A32"><small>Next zone →</small><b>East Big Wall</b></a></div>
  </div>
-</section><footer><div class="wrap"><div class="fgrid">
+</section><script src="vendor/leaflet.js"></script>
+<script>window.MAPPTS=[{"lat": 43.23740919404968, "lng": 140.99974144564766, "c": "#D33F58", "a": "exact", "z": "Eastern Towers & Ridges", "items": [{"n": "Table Ridge", "u": "#table", "r": "4 routes"}, {"n": "Ebisu-iwa", "u": "#ebisu", "r": "2 routes"}, {"n": "Daikoku-iwa", "u": "#daikoku", "r": "4 routes"}, {"n": "Fudō Ridge", "u": "#fudo", "r": "8 routes"}, {"n": "Minazuki Ridge", "u": "#minazuki-ridge", "r": "8 routes"}, {"n": "Minazuki Face", "u": "#minazuki-face", "r": "6 routes"}, {"n": "Maten Ridge", "u": "#maten", "r": "7 routes"}, {"n": "Mado-iwa Ridge", "u": "#mado", "r": "7 routes"}, {"n": "Hachi-Honey Ridge", "u": "#hachihoney", "r": "3 routes"}, {"n": "Majin-iwa", "u": "#majin", "r": "2 routes"}], "n": "10 crags"}, {"lat": 43.235890213595994, "lng": 140.99169552326202, "c": "#16211F", "a": "exact", "park": true, "n": "Akaiwa Pass parking", "z": "Start here", "items": []}];</script>
+<script>
+(function(){
+  var el=document.getElementById('map');
+  if(!el||typeof L==='undefined')return;
+  var pts=window.MAPPTS||[];
+  if(!pts.length)return;
+  var map=L.map(el,{scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  var group=[];
+  pts.forEach(function(p){
+    var icon=L.divIcon({
+      className:'', iconSize:[16,16], iconAnchor:[8,8],
+      html:'<div class="mpin '+(p.a==='exact'?'':'approx')+(p.park?' park':'')+'" style="background:'+p.c+'"></div>'
+    });
+    var m=L.marker([p.lat,p.lng],{icon:icon,title:p.n,zIndexOffset:(p.park?1000:0),riseOnHover:true}).addTo(map);
+    var body='<b>'+p.n+'</b>';
+    if(p.z) body+='<div class="acc">'+p.z+'</div>';
+    if(p.items&&p.items.length>1){
+      body+='<ul class="pl">'+p.items.map(function(i){
+        return '<li><a href="'+i.u+'">'+i.n+'</a> <span class="acc">'+i.r+'</span></li>';
+      }).join('')+'</ul>';
+    } else if(p.items&&p.items.length===1&&p.items[0].u){
+      body+='<div style="margin-top:5px"><a href="'+p.items[0].u+'">Open routes &rarr;</a></div>';
+    }
+    body+='<div class="acc" style="margin-top:8px">'+(p.a==='exact'?'Verified coordinates':'Approximate — nearest reference point')+'</div>';
+    body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps &rarr;</a></div>';
+    m.bindPopup(body,{maxWidth:290});
+    group.push(m);
+  });
+  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18));
+  map.once('focus',function(){map.scrollWheelZoom.enable()});
+  el.addEventListener('click',function(){map.scrollWheelZoom.enable()});
+})();
+</script><footer><div class="wrap"><div class="fgrid">
 <div><h4>Source</h4><p>Translated from the <em>Akaiwa Climbing Guidebook</em> (赤岩クライミングガイドブック), published 31 July 2014 by the Akaiwa Guidebook Council, representative Atsuhiko Tonohira. ISBN 978-4-89391-720-1.</p></div>
 <div><h4>Rights</h4><p>The Council released the guidebook as free PDF data in March 2026 and has given permission for this English edition. Copyright remains with the original authors. Commercial use requires their permission: <a href="mailto:tonohira@hotmail.com">tonohira@hotmail.com</a>.</p></div>
 <div><h4>Warning</h4><p>Climbing at Akaiwa is dangerous. Much fixed protection is decades-old rusted iron, several walls are actively collapsing, and the guidebook records seven fatalities. Neither the original authors nor this translation accept any liability. Carry a rack, test everything, wear a helmet.</p></div>

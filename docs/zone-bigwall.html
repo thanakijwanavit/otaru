@@ -11,16 +11,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
+<link rel="stylesheet" href="vendor/leaflet.css">
 </head><body><header class="mast"><div class="wrap">
 <a class="mark" href="index.html">OTARU <span>赤岩</span></a>
 <nav class="mnav">
 <a href="index.html">Guide</a>
 <a href="routes.html">Routes</a>
 <a href="access.html">Access</a>
+<a href="map.html">Map</a>
 <a href="history.html" class="opt">History</a>
 <a href="pages.html" class="opt">Scans</a>
+<button class="searchbtn" aria-label="Search the guide"><span>Search</span> <kbd>/</kbd></button>
 </nav></div></header>
+<div id="sr" role="dialog" aria-modal="true" aria-label="Search">
+ <div class="sbox">
+  <input type="search" placeholder="Search routes, crags, grades… (English or 日本語)" aria-label="Search query" autocomplete="off">
+  <div class="sres"></div>
+  <div class="shint"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+ </div>
+</div>
 <div class="hero zone">
   <img class="hero-img" src="img/web/east-wall-1.jpg" alt="">
   <div class="hero-shade"></div>
@@ -60,9 +69,48 @@
 <tbody><tr data-k="alpine" data-b="alp-mid" data-z="" data-s="9 north-west wall big hang 北西壁大ハングルート v / v− a1 / ii p2 left v+ free"><td class="kcell"><i style="--k:var(--alpine)"></i></td><td class="rnum">9</td><td class="rname">North-West Wall Big Hang <span class="ja">北西壁大ハングルート</span></td><td class="rgrade">V / V− A1 / II<span class="orig">P2 left V+ free</span><div class="gbar" style="--k:var(--alpine)"><i style="left:64%"></i></div></td><td class="rlen">20+13+27 m</td><td class="rnote">P1 left-rising crack, 3 m of pocket jugs, leaning holds up 2 m of vertical, bad 2 m traverse to the terrace under the great roof. Solid rock, fixed gear and bolts reassure. <strong>Right (A1):</strong> the 2 m-projecting roof on crack aiders — <span class='warn'>pins all corroded, back up with cams and nuts.</span> <strong>Left (free V+, 15 m):</strong> thin holds and crack left-up under the roof, arête, vertical wall joining P2-right. P3 easy gully to Hokudai's oak.</td></tr><tr data-k="alpine" data-b="alp-hard" data-z="" data-s="10 reverse-layer corner 逆層の凹角ルート v+ / iii+ p3 joins black ridge"><td class="kcell"><i style="--k:var(--alpine)"></i></td><td class="rnum">10</td><td class="rname">Reverse-Layer Corner <span class="ja">逆層の凹角ルート</span></td><td class="rgrade">V+ / III+<span class="orig">P3 joins Black Ridge</span><div class="gbar" style="--k:var(--alpine)"><i style="left:73%"></i></div></td><td class="rlen">35+15 m</td><td class="rnote">5 m below-left of the Big Hang start. <span class='warn'>8 m of black-yellow crumble into the corner — flakes all hollow, nothing certain, ancient pins worthless. Maximise nut and cam placements.</span> Over the corner to the urushi-gully-edge leaning terrace, right arête to the cave terrace. P2 is 5 m of easy rock past the urushi gully — look, don't touch — and 10 m of brush to Black Ridge's final pitch.</td></tr><tr data-k="alpine" data-b="alp-hard" data-z="" data-s="11 black ridge 黒いリッジ vi+ / iv / iv / ii / iv "><td class="kcell"><i style="--k:var(--alpine)"></i></td><td class="rnum">11</td><td class="rname">Black Ridge <span class="ja">黒いリッジ</span></td><td class="rgrade">VI+ / IV / IV / II / IV<div class="gbar" style="--k:var(--alpine)"><i style="left:100%"></i></div></td><td class="rlen">25+15+35+20+25 m</td><td class="rnote">The distinct ridge before Mado-iwa; chemical bolts mark the base. Reach it by rappelling Hokudai from the head, then 20 m down the Band scree toward Mado. P1 onto the ridge — easy but pinless — then the thin-roof <strong>crux</strong>, with a piton ladder beside it to keep spirits up, and V− climbing to the bolt belay. P2 wrap right to grass and a chemical anchor. P3 rightish line; pins hide in shadow, look hard. P4 is the “shrub band”: 5 m easy down-climb, 15 m up brush. P5 wrap right of the belay, sparse pins, cams needed. <span class='warn'>Much of this wall is loosening.</span></td></tr><tr data-k="free" data-b="f7b" data-z="" data-s="12 gate of youth 青春の門 7b+ 5.12b"><td class="kcell"><i style="--k:var(--free)"></i></td><td class="rnum">12</td><td class="rname">Gate of Youth <span class="ja">青春の門</span></td><td class="rgrade">7b+<span class="orig">5.12b</span><div class="gbar" style="--k:var(--free)"><i style="left:63%"></i></div></td><td class="rlen"></td><td class="rnote">The leaning wall left of the north-face Big Hang. Three rappels in from the head. The east wall's hard free line, 1999.</td></tr></tbody></table>
 <div class="figs"><figure class="fig"><img src="img/web/east-wall-topo-left-1.jpg" data-full="img/full/east-wall-topo-left-1.jpg" alt="High-resolution fold-out route topo, left face" loading="lazy" width="1100"><figcaption>High-resolution fold-out route topo, left face</figcaption></figure><figure class="fig"><img src="img/web/east-wall-4.jpg" data-full="img/full/east-wall-4.jpg" alt="Left face topo — pp. 92–93" loading="lazy" width="1100"><figcaption>Left face topo — pp. 92–93</figcaption></figure><figure class="fig"><img src="img/web/east-wall-8.jpg" data-full="img/full/east-wall-8.jpg" alt="Route details 8–12 — pp. 100–101" loading="lazy" width="1100"><figcaption>Route details 8–12 — pp. 100–101</figcaption></figure><figure class="fig"><img src="img/web/east-wall-9.jpg" data-full="img/full/east-wall-9.jpg" alt="Black Ridge and Gate of Youth — p. 102" loading="lazy" width="1100"><figcaption>Black Ridge and Gate of Youth — p. 102</figcaption></figure></div>
 </div></details>
+  <div class="shead" style="margin-top:44px"><h2>Where these crags are</h2><span class="n">1 pin · 0 verified</span></div><div id="map" class="mini"></div><div class="maplegend"><span><i style="background:#8A5A32"></i>East Big Wall</span><span><i style="background:#16211F"></i>Parking</span><span><i class="dash"></i>dashed = approximate</span><span style="margin-left:auto"><a href="map.html" style="color:var(--sea-2)">All zones on one map →</a></span></div>
   <div class="pn"><a href="zone-ridges.html" style="--zc2:#D33F58"><small>← Previous zone</small><b>Eastern Towers &amp; Ridges</b></a></div>
  </div>
-</section><footer><div class="wrap"><div class="fgrid">
+</section><script src="vendor/leaflet.js"></script>
+<script>window.MAPPTS=[{"lat": 43.236763390485606, "lng": 140.99668380710972, "c": "#8A5A32", "a": "near", "z": "East Big Wall", "items": [{"n": "Right face", "u": "#bigwall-right", "r": "8 routes"}, {"n": "Left face", "u": "#bigwall-left", "r": "4 routes"}], "n": "2 crags"}, {"lat": 43.235890213595994, "lng": 140.99169552326202, "c": "#16211F", "a": "exact", "park": true, "n": "Akaiwa Pass parking", "z": "Start here", "items": []}];</script>
+<script>
+(function(){
+  var el=document.getElementById('map');
+  if(!el||typeof L==='undefined')return;
+  var pts=window.MAPPTS||[];
+  if(!pts.length)return;
+  var map=L.map(el,{scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  var group=[];
+  pts.forEach(function(p){
+    var icon=L.divIcon({
+      className:'', iconSize:[16,16], iconAnchor:[8,8],
+      html:'<div class="mpin '+(p.a==='exact'?'':'approx')+(p.park?' park':'')+'" style="background:'+p.c+'"></div>'
+    });
+    var m=L.marker([p.lat,p.lng],{icon:icon,title:p.n,zIndexOffset:(p.park?1000:0),riseOnHover:true}).addTo(map);
+    var body='<b>'+p.n+'</b>';
+    if(p.z) body+='<div class="acc">'+p.z+'</div>';
+    if(p.items&&p.items.length>1){
+      body+='<ul class="pl">'+p.items.map(function(i){
+        return '<li><a href="'+i.u+'">'+i.n+'</a> <span class="acc">'+i.r+'</span></li>';
+      }).join('')+'</ul>';
+    } else if(p.items&&p.items.length===1&&p.items[0].u){
+      body+='<div style="margin-top:5px"><a href="'+p.items[0].u+'">Open routes &rarr;</a></div>';
+    }
+    body+='<div class="acc" style="margin-top:8px">'+(p.a==='exact'?'Verified coordinates':'Approximate — nearest reference point')+'</div>';
+    body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps &rarr;</a></div>';
+    m.bindPopup(body,{maxWidth:290});
+    group.push(m);
+  });
+  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18));
+  map.once('focus',function(){map.scrollWheelZoom.enable()});
+  el.addEventListener('click',function(){map.scrollWheelZoom.enable()});
+})();
+</script><footer><div class="wrap"><div class="fgrid">
 <div><h4>Source</h4><p>Translated from the <em>Akaiwa Climbing Guidebook</em> (赤岩クライミングガイドブック), published 31 July 2014 by the Akaiwa Guidebook Council, representative Atsuhiko Tonohira. ISBN 978-4-89391-720-1.</p></div>
 <div><h4>Rights</h4><p>The Council released the guidebook as free PDF data in March 2026 and has given permission for this English edition. Copyright remains with the original authors. Commercial use requires their permission: <a href="mailto:tonohira@hotmail.com">tonohira@hotmail.com</a>.</p></div>
 <div><h4>Warning</h4><p>Climbing at Akaiwa is dangerous. Much fixed protection is decades-old rusted iron, several walls are actively collapsing, and the guidebook records seven fatalities. Neither the original authors nor this translation accept any liability. Carry a rack, test everything, wear a helmet.</p></div>

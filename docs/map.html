@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map — Otaru Akaiwa Climbing Guide</title>
+<meta name="description" content="Interactive map of every crag at Otaru Akaiwa, with directions.">
+<meta property="og:title" content="Map — Otaru Akaiwa Climbing Guide">
+<meta property="og:description" content="Interactive map of every crag at Otaru Akaiwa, with directions.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+</head><body><header class="mast"><div class="wrap">
+<a class="mark" href="index.html">OTARU <span>赤岩</span></a>
+<nav class="mnav">
+<a href="index.html">Guide</a>
+<a href="routes.html">Routes</a>
+<a href="access.html">Access</a>
+<a href="map.html" aria-current="page">Map</a>
+<a href="history.html" class="opt">History</a>
+<a href="pages.html" class="opt">Scans</a>
+<button class="searchbtn" aria-label="Search the guide"><span>Search</span> <kbd>/</kbd></button>
+</nav></div></header>
+<div id="sr" role="dialog" aria-modal="true" aria-label="Search">
+ <div class="sbox">
+  <input type="search" placeholder="Search routes, crags, grades… (English or 日本語)" aria-label="Search query" autocomplete="off">
+  <div class="sres"></div>
+  <div class="shint"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+ </div>
+</div>
+<section>
+ <div class="wrap">
+  <div class="shead"><h2>Every location</h2><span class="n">10 pins · tap a pin for routes and directions</span></div>
+  <div id="map"></div>
+  <div class="maplegend"><span><i style="background:#5DA33C"></i>Naka-Akaiwa</span><span><i style="background:#2E7FBF"></i>West Wall</span><span><i style="background:#6B6478"></i>Three Rock Towers</span><span><i style="background:#E2872A"></i>Eastern Small Towers</span><span><i style="background:#D33F58"></i>Eastern Towers &amp; Ridges</span><span><i style="background:#8A5A32"></i>East Big Wall</span><span><i class="dash"></i>dashed = approximate</span></div>
+  <p class="mapnote">The guidebook contains only hand-drawn maps and no coordinates. Solid pins are verified crag coordinates; dashed pins mark the nearest confirmed reference point, with the crag description carrying the last hundred metres. Where several crags share one reference point they are grouped into a single pin. Nothing here is invented.</p>
+ </div>
+</section>
+<section class="tight">
+ <div class="wrap narrow">
+  <div class="shead"><h2>Getting to the pass</h2></div>
+  <p>Everything starts from the <a href="https://maps.google.com/?q=43.235890213595994,140.99169552326202" target="_blank" rel="noopener">Akaiwa Pass parking lot</a>, four kilometres north of central Otaru. From there the Otaru Nature Trail runs east to the small towers, the Big Wall and the ridges, and west to Naka-Akaiwa, the West Wall and the Three Towers.</p>
+  <p><a href="access.html"><strong>Full access notes, approach times and hazards →</strong></a></p>
+ </div>
+</section>
+<script src="vendor/leaflet.js"></script>
+<script>window.MAPPTS=[{"lat": 43.235890213595994, "lng": 140.99169552326202, "c": "#16211F", "a": "exact", "park": true, "n": "Akaiwa Pass parking 赤岩峠駐車場", "z": "Start here · crags below are approximated to this point", "items": [{"n": "Kannon-iwa", "u": "zone-koganto.html#kannon", "r": "2 routes"}, {"n": "Tricouni Rock", "u": "zone-koganto.html#tricouni", "r": "5 routes"}]}, {"lat": 43.236949, "lng": 140.989105, "c": "#5DA33C", "a": "exact", "z": "Naka-Akaiwa", "items": [{"n": "Tobira", "u": "zone-naka.html#tobira", "r": "8 routes"}, {"n": "Naka-Chimney", "u": "zone-naka.html#naka-chimney", "r": "2 routes"}, {"n": "Naka-Risu", "u": "zone-naka.html#naka-risu", "r": "2 routes"}, {"n": "Double Band", "u": "zone-naka.html#double-band", "r": "3 routes"}, {"n": "Kani-iwa", "u": "zone-naka.html#kani-iwa", "r": "9 routes"}], "n": "5 crags — Naka-Akaiwa"}, {"lat": 43.23697879831703, "lng": 140.98844323669013, "c": "#5DA33C", "a": "exact", "z": "Naka-Akaiwa", "items": [{"n": "Oku-Risu", "u": "zone-naka.html#oku-risu", "r": "8 routes"}, {"n": "Karasu-iwa", "u": "zone-naka.html#karasu-iwa", "r": "3 routes"}, {"n": "Oku-Chimney", "u": "zone-naka.html#oku-chimney", "r": "11 routes"}, {"n": "Fireman", "u": "zone-naka.html#fireman", "r": "5 routes"}], "n": "4 crags — Naka-Akaiwa"}, {"lat": 43.236867, "lng": 140.985918, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "West Wall main face", "u": "zone-west.html#west-wall", "r": "6 routes"}, {"n": "Lizard Cave", "u": "zone-west.html#lizard", "r": "6 routes"}], "n": "2 crags — West Wall"}, {"lat": 43.23664650847416, "lng": 140.985775656414, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "Nishi-Oku Wall & Red Wall", "u": "zone-west.html#nishi-oku", "r": "18 routes"}], "n": "Nishi-Oku Wall & Red Wall"}, {"lat": 43.236629, "lng": 140.985564, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "Crystal Face & Right Wall", "u": "zone-west.html#crystal", "r": "12 routes"}], "n": "Crystal Face & Right Wall"}, {"lat": 43.236226, "lng": 140.986755, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "44 Face", "u": "zone-west.html#face44", "r": "12 routes"}, {"n": "Hakoniwa", "u": "zone-west.html#hakoniwa", "r": "6 routes"}], "n": "2 crags — West Wall"}, {"lat": 43.235918, "lng": 140.99522, "c": "#E2872A", "a": "near", "z": "Eastern Small Towers", "items": [{"n": "Yondan Terrace", "u": "zone-koganto.html#yondan", "r": "5 routes"}, {"n": "Koneko-iwa", "u": "zone-koganto.html#koneko", "r": "1 routes"}, {"n": "Neko-iwa", "u": "zone-koganto.html#neko", "r": "2 routes"}], "n": "3 crags — Eastern Small Towers"}, {"lat": 43.236763390485606, "lng": 140.99668380710972, "c": "#E2872A", "a": "near", "z": "Eastern Small Towers", "items": [{"n": "Uma-no-Se", "u": "zone-koganto.html#uma", "r": "4 routes"}, {"n": "Pinnacle Ridge", "u": "zone-koganto.html#pinnacle", "r": "4 routes"}, {"n": "East Chimney Rock", "u": "zone-koganto.html#east-chimney", "r": "10 routes"}, {"n": "Nakayama Hang", "u": "zone-koganto.html#nakayama", "r": "2 routes"}, {"n": "Right face", "u": "zone-bigwall.html#bigwall-right", "r": "8 routes"}, {"n": "Left face", "u": "zone-bigwall.html#bigwall-left", "r": "4 routes"}], "n": "6 crags — Eastern Small Towers"}, {"lat": 43.23740919404968, "lng": 140.99974144564766, "c": "#D33F58", "a": "exact", "z": "Eastern Towers & Ridges", "items": [{"n": "Table Ridge", "u": "zone-ridges.html#table", "r": "4 routes"}, {"n": "Ebisu-iwa", "u": "zone-ridges.html#ebisu", "r": "2 routes"}, {"n": "Daikoku-iwa", "u": "zone-ridges.html#daikoku", "r": "4 routes"}, {"n": "Fudō Ridge", "u": "zone-ridges.html#fudo", "r": "8 routes"}, {"n": "Minazuki Ridge", "u": "zone-ridges.html#minazuki-ridge", "r": "8 routes"}, {"n": "Minazuki Face", "u": "zone-ridges.html#minazuki-face", "r": "6 routes"}, {"n": "Maten Ridge", "u": "zone-ridges.html#maten", "r": "7 routes"}, {"n": "Mado-iwa Ridge", "u": "zone-ridges.html#mado", "r": "7 routes"}, {"n": "Hachi-Honey Ridge", "u": "zone-ridges.html#hachihoney", "r": "3 routes"}, {"n": "Majin-iwa", "u": "zone-ridges.html#majin", "r": "2 routes"}], "n": "10 crags — Eastern Towers & Ridges"}];</script>
+<script>
+(function(){
+  var el=document.getElementById('map');
+  if(!el||typeof L==='undefined')return;
+  var pts=window.MAPPTS||[];
+  if(!pts.length)return;
+  var map=L.map(el,{scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  var group=[];
+  pts.forEach(function(p){
+    var icon=L.divIcon({
+      className:'', iconSize:[16,16], iconAnchor:[8,8],
+      html:'<div class="mpin '+(p.a==='exact'?'':'approx')+(p.park?' park':'')+'" style="background:'+p.c+'"></div>'
+    });
+    var m=L.marker([p.lat,p.lng],{icon:icon,title:p.n,zIndexOffset:(p.park?1000:0),riseOnHover:true}).addTo(map);
+    var body='<b>'+p.n+'</b>';
+    if(p.z) body+='<div class="acc">'+p.z+'</div>';
+    if(p.items&&p.items.length>1){
+      body+='<ul class="pl">'+p.items.map(function(i){
+        return '<li><a href="'+i.u+'">'+i.n+'</a> <span class="acc">'+i.r+'</span></li>';
+      }).join('')+'</ul>';
+    } else if(p.items&&p.items.length===1&&p.items[0].u){
+      body+='<div style="margin-top:5px"><a href="'+p.items[0].u+'">Open routes &rarr;</a></div>';
+    }
+    body+='<div class="acc" style="margin-top:8px">'+(p.a==='exact'?'Verified coordinates':'Approximate — nearest reference point')+'</div>';
+    body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps &rarr;</a></div>';
+    m.bindPopup(body,{maxWidth:290});
+    group.push(m);
+  });
+  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18));
+  map.once('focus',function(){map.scrollWheelZoom.enable()});
+  el.addEventListener('click',function(){map.scrollWheelZoom.enable()});
+})();
+</script><footer><div class="wrap"><div class="fgrid">
+<div><h4>Source</h4><p>Translated from the <em>Akaiwa Climbing Guidebook</em> (赤岩クライミングガイドブック), published 31 July 2014 by the Akaiwa Guidebook Council, representative Atsuhiko Tonohira. ISBN 978-4-89391-720-1.</p></div>
+<div><h4>Rights</h4><p>The Council released the guidebook as free PDF data in March 2026 and has given permission for this English edition. Copyright remains with the original authors. Commercial use requires their permission: <a href="mailto:tonohira@hotmail.com">tonohira@hotmail.com</a>.</p></div>
+<div><h4>Warning</h4><p>Climbing at Akaiwa is dangerous. Much fixed protection is decades-old rusted iron, several walls are actively collapsing, and the guidebook records seven fatalities. Neither the original authors nor this translation accept any liability. Carry a rack, test everything, wear a helmet.</p></div>
+</div></div></footer>
+<div id="lb"><button class="x" aria-label="Close">&times;</button><img alt=""><div class="cap"></div></div>
+<script src="app.js"></script></body></html>

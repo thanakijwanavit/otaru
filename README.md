@@ -6,8 +6,10 @@ English translation and reorganisation of the *Akaiwa Climbing Guidebook* (赤�
 
 - All grades converted from YDS to **French sport grades**, originals retained
 - All 88 original guidebook pages included as scans, with the fold-out route topos
-- Google Maps pins for every crag, marked for accuracy
+- **Site-wide search** — press `/` anywhere; matches English, Japanese and grades, and ignores macrons (`fudo` finds Fudō)
+- **Interactive maps** — every crag on one map, plus a map on each zone page, with directions from each pin
 - Filterable index of every route by grade, type and zone
+- Works offline-ish: no CDN dependencies except map tiles and webfonts
 
 ## Contents
 
