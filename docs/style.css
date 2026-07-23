@@ -231,6 +231,30 @@ footer h4{font-family:var(--fd);text-transform:uppercase;letter-spacing:.12em;fo
 .sempty{padding:34px 22px;text-align:center;color:var(--ink-3);font-size:15px}
 .shint{padding:9px 22px;font-family:var(--fm);font-size:10.5px;letter-spacing:.08em;color:var(--ink-3);background:var(--paper-2);border-top:1px solid var(--rule);display:flex;gap:16px;flex-wrap:wrap}
 
+
+/* ============= protection badges & chips ============= */
+.pbadge{display:inline-block;font-family:var(--fm);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  padding:1px 6px;border-radius:2px;margin-left:7px;vertical-align:1px;font-weight:500;white-space:nowrap;color:#fff}
+.p-trad .pbadge,.pbadge.p-trad{background:#C8202A}
+.pbadge.p-sport{background:#17629E}
+.pbadge.p-mixed{background:#7A4FA3}
+.pbadge.p-toprope{background:#0F8C7A}
+.pbadge.p-boulder{background:#8C3A22}
+.pbadge.p-aid{background:transparent;color:var(--ink-3);border:1px solid var(--rule)}
+.chip.p-trad[aria-pressed=true]{background:#C8202A;border-color:#C8202A}
+.chip.p-sport[aria-pressed=true]{background:#17629E;border-color:#17629E}
+.chip.p-mixed[aria-pressed=true]{background:#7A4FA3;border-color:#7A4FA3}
+.chip.p-toprope[aria-pressed=true]{background:#0F8C7A;border-color:#0F8C7A}
+.chip.p-boulder[aria-pressed=true]{background:#8C3A22;border-color:#8C3A22}
+.chipsep{width:1px;height:26px;background:var(--rule);margin:0 4px}
+.protip{font-size:13.5px;color:var(--ink-2);margin:10px 0 0;max-width:78ch;line-height:1.5}
+.protip b{font-family:var(--fm);font-size:12px}
+
+/* map protection filter */
+.mapfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.mapfilter .lbl{font-family:var(--fm);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-right:2px}
+.mpin.has-both{background:linear-gradient(135deg,#17629E 0%,#17629E 50%,#C8202A 50%,#C8202A 100%)!important}
+
 /* ================= map ================= */
 #map{height:600px;background:var(--paper-2);border:1px solid var(--rule)}
 #map.mini{height:340px}
@@ -252,19 +276,26 @@ footer h4{font-family:var(--fd);text-transform:uppercase;letter-spacing:.12em;fo
 
 /* ================= routes table: mobile stack ================= */
 @media(max-width:760px){
-  #idx thead{display:none}
-  #idx tr{display:block;border-bottom:1px solid var(--rule);padding:13px 0 13px 13px;position:relative}
+  /* every route table stacks into blocks — the protection badge makes the
+     column layout too wide for a phone */
+  table.rt thead{display:none}
+  table.rt tr{display:block;border-bottom:1px solid var(--rule);padding:13px 0 13px 13px;position:relative}
+  table.rt tr.hid{display:none}
   #idx tr.hid{display:none}
-  #idx td{display:inline;border:0;padding:0}
-  #idx td.kcell{position:absolute;left:0;top:12px;bottom:12px;width:3px;display:block}
-  #idx td.kcell i{top:0;bottom:0}
-  #idx td.rnum{display:none}
-  #idx td.rname{display:block;font-size:16px;margin-bottom:3px}
-  #idx td.rgrade{display:inline-block;width:auto;margin-right:14px}
-  #idx td.rlen{display:inline-block;width:auto;margin-right:10px}
-  #idx td.rzone{display:inline-block}
-  #idx td.rnote{display:block;margin-top:5px}
-  #idx .gbar{display:none}
+  table.rt td{display:inline;border:0;padding:0}
+  table.rt td.kcell{position:absolute;left:0;top:12px;bottom:12px;width:3px;display:block}
+  table.rt td.kcell i{top:0;bottom:0}
+  table.rt td.rnum{display:none}
+  table.rt td.rname{display:block;font-size:16px;margin-bottom:3px}
+  table.rt td.rgrade{display:inline-block;width:auto;margin-right:14px}
+  table.rt td.rlen{display:inline-block;width:auto;margin-right:10px}
+  table.rt td.rzone{display:inline-block}
+  table.rt td.rnote{display:block;margin-top:5px}
+  table.rt .gbar{display:none}
+  .crag>summary{align-items:flex-start}
+  .cmeta{margin-left:0;width:100%;flex-wrap:wrap;gap:6px;margin-top:8px;padding-right:22px}
+  .crag>summary .chev{position:absolute;right:16px;top:20px}
+  .crag{position:relative}
   #map{height:420px}
   .gloss td:first-child,.gloss td:nth-child(2){white-space:normal;width:auto}
   .gloss{display:block}
