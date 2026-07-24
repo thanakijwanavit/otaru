@@ -18,9 +18,24 @@ English translation and reorganisation of the *Akaiwa Climbing Guidebook* (赤�
 | Path | What |
 |---|---|
 | `docs/` | The website — served by GitHub Pages |
-| `docs/img/full/` | Full-resolution page scans |
+| `docs/img/` | Page scans (committed input, not generated) |
+| `src/` | Python that builds the site |
+| `tests/` | Browser tests |
 | `guide/AKAIWA.md` | Single-file Markdown edition of the whole guide |
+| `CLAUDE.md` | Working notes: conventions, dead ends, what's unfinished |
 | `NOTICE.md` | Copyright terms and permissions |
+
+## Building
+
+```bash
+make install    # deps (also needs tesseract-ocr + tesseract-ocr-jpn)
+make topos      # regenerate topo diagrams — slow, only if scans/topo.py change
+make site       # regenerate the site into docs/
+make test       # browser tests
+make serve      # preview on localhost:8000
+```
+
+Route content lives in `src/data.py`. Edit it, run `make site`, commit `docs/`.
 
 ## Source and rights
 

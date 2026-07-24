@@ -2,3 +2,9 @@
 Thumbs.db
 *.tmp
 .venv/
+
+# generated intermediates
+build/
+__pycache__/
+*.pyc
+.venv/
