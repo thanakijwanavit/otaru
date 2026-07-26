@@ -194,3 +194,26 @@
   }
   document.querySelectorAll('.cragwrap').forEach(setup);
 })();
+
+/* PWA registration + a small offline indicator */
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+  function flag(){
+    var el = document.getElementById('offbar');
+    if (!navigator.onLine) {
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'offbar';
+        el.textContent = 'Offline \u2014 showing the saved guide';
+        document.body.appendChild(el);
+      }
+    } else if (el) { el.remove(); }
+  }
+  window.addEventListener('online', flag);
+  window.addEventListener('offline', flag);
+  document.addEventListener('DOMContentLoaded', flag);
+})();

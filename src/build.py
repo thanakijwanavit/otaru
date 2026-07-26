@@ -5,6 +5,7 @@ from data import ZONES, PAGES, TIMELINE, GLOSSARY, PARKING
 from extras import EXTRA_CSS, SEARCH_JS, MAP_JS
 from protection import annotate, PRO_LABEL, PRO_COLOR, PRO_ORDER
 from topoui import TOPO_CSS, TOPO_JS, topo_block
+import pwa
 import json as _json0
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -342,6 +343,7 @@ FILTER_JS = r"""
 def esc(s): return s
 
 def head(title, desc, extra=""):
+    pwa_head = pwa.HEAD_TAGS
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -355,7 +357,7 @@ def head(title, desc, extra=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-{extra}
+{pwa_head}{extra}
 </head><body>"""
 
 def mast(cur=""):
@@ -572,8 +574,8 @@ def build():
             continue
         p = os.path.join(OUT, f)
         shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
-    open(f"{OUT}/style.css","w").write(CSS + EXTRA_CSS + TOPO_CSS)
-    open(f"{OUT}/app.js","w").write(JS + HASH_FIX + SEARCH_JS + TOPO_JS)
+    open(f"{OUT}/style.css","w").write(CSS + EXTRA_CSS + TOPO_CSS + pwa.PWA_CSS)
+    open(f"{OUT}/app.js","w").write(JS + HASH_FIX + SEARCH_JS + TOPO_JS + pwa.REGISTER_JS)
     open(f"{OUT}/.nojekyll","w").write("")
     shutil.copytree(os.path.join(SRC, "vendor"), f"{OUT}/vendor")
     if not os.path.isdir(TOPO_BUILD):
@@ -895,9 +897,52 @@ def build():
     open(f"{OUT}/pages.html","w").write(pp)
 
     ne,np = build_search_and_map(OUT, total_routes, total_crags)
+
+    # --- PWA: installable + offline ---------------------------------------
+    icons = pwa.make_icons(os.path.join(OUT, "icons"))
+    open(f"{OUT}/manifest.webmanifest","w").write(pwa.manifest(icons))
+    precache = [f for f in os.listdir(OUT) if f.endswith((".html",".css",".js",".json",".webmanifest"))]
+    precache += [f"icons/{f}" for f in os.listdir(os.path.join(OUT,"icons"))]
+    precache += [f"topo/{f}" for f in os.listdir(os.path.join(OUT,"topo"))]
+    precache += [f"img/web/{f}" for f in os.listdir(os.path.join(IMG,"web"))]
+    precache += ["vendor/leaflet.css","vendor/leaflet.js"]
+    open(f"{OUT}/sw.js","w").write(pwa.service_worker(sorted(precache)))
     print(f"built: {total_routes} routes, {total_crags} crags, {len(ZONES)} zones")
     print(f"search index: {ne} entries | map pins: {np}")
+    print(f"pwa: {len(precache)} assets precached, {len(icons)} icons")
     print("files:", sorted(f for f in os.listdir(OUT) if f.endswith(('.html','.css','.js'))))
 
 if __name__ == "__main__":
     build()
+
+
+# ------------------------------------------------------------------ app data
+def export_app_json(path=None):
+    """Export the whole guide as one JSON file for the native app."""
+    import json as _j
+    from protection import PRO_LABEL
+    path = path or os.path.join(ROOT, "app", "AkaiwaGuide", "Resources", "guide.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    out = {"areas": [{
+        "id": "akaiwa", "name": "Otaru Akaiwa", "nameJa": "小樽赤岩",
+        "parking": PARKING,
+        "zones": [{
+            "id": z["id"], "name": z["en"].replace("&amp;", "&"), "nameJa": z["ja"],
+            "color": z["color"], "tag": z["tag"],
+            "crags": [{
+                "id": c["id"], "name": c["en"].replace("&amp;", "&"), "nameJa": c["ja"],
+                "gloss": c["gloss"], "map": c["map"], "acc": c["acc"],
+                "routes": [{
+                    "n": str(r["n"]), "name": r["en"].replace("&amp;", "&"),
+                    "nameJa": r["ja"], "grade": r["grade"], "orig": r["orig"],
+                    "length": r["length"], "stars": r["stars"],
+                    "pro": r.get("pro", "trad"), "proLabel": PRO_LABEL[r.get("pro", "trad")][0],
+                    "note": re.sub(r"<[^>]+>", "", r["note"]),
+                } for r in c["routes"]],
+            } for c in z["crags"]],
+        } for z in ZONES],
+    }]}
+    with open(path, "w") as fh:
+        _j.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    n = sum(len(c["routes"]) for z in ZONES for c in z["crags"])
+    print(f"app data: {path} ({n} routes, {os.path.getsize(path)//1024} KB)")

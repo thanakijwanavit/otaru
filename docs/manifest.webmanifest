@@ -1,0 +1,56 @@
+{
+  "name": "Akaiwa Climbing Guide",
+  "short_name": "Akaiwa",
+  "description": "English guide to Otaru Akaiwa, Hokkaido's largest climbing area. Works offline at the crag.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#06272E",
+  "background_color": "#F1F3EF",
+  "categories": [
+    "sports",
+    "travel",
+    "navigation"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "All routes",
+      "url": "./routes.html"
+    },
+    {
+      "name": "Map",
+      "url": "./map.html"
+    },
+    {
+      "name": "Access & safety",
+      "url": "./access.html"
+    }
+  ]
+}

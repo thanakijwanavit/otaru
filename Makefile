@@ -9,7 +9,7 @@
 
 PY ?= python3
 
-.PHONY: all install topos site serve test clean
+.PHONY: all install topos site serve test clean app-data
 
 all: topos site
 
@@ -30,6 +30,9 @@ serve:
 
 test:
 	$(PY) tests/test_site.py
+
+app-data:
+	$(PY) -c "import sys;sys.path.insert(0,'src');import build;build.annotate(build.ZONES);build.export_app_json()"
 
 clean:
 	rm -rf build

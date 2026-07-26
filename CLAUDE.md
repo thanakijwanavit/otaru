@@ -108,3 +108,39 @@ their consent: tonohira@hotmail.com. See `NOTICE.md`.
 Climbing content is safety-critical. Where the source is uncertain, say so in the
 text rather than smoothing it over — several routes are on actively collapsing rock
 and the book records seven fatalities.
+
+## Mobile: PWA and the native app
+
+**The PWA is the primary mobile experience** and is built automatically by
+`make site`. `src/pwa.py` emits the manifest, icons and a service worker that
+precaches ~186 assets — every page, the CSS/JS, all topo diagrams and the
+web-sized scans. Verified working with the network cut: pages load, topos paint,
+search and filters function. Akaiwa has no signal, so this is the feature that
+matters most at the crag.
+
+Bump `CACHE_VERSION` in `src/pwa.py` whenever cached assets change, or installed
+phones keep serving the old build.
+
+**The native iOS app** in `app/` is SwiftUI source only. It cannot be built or run
+on Linux — Xcode and the Simulator are macOS-only. `make app-data` regenerates
+`app/AkaiwaGuide/Resources/guide.json` from `src/data.py`, so the app and the
+website cannot drift apart. See `app/README.md`.
+
+## Mitake / Okutama expansion
+
+Research is committed at `notes/mitake-research.md`: five venues across bouldering,
+sport and trad; "iwa gozen" resolved as 御前岩 (Gozen-iwa); the dan-kyu grade table;
+guidebook sources; and the access restrictions that must lead each page.
+
+Two structural changes are needed before Mitake data can go in:
+
+1. **`src/data.py` is Akaiwa-only.** `ZONES` is a flat list and the build assumes a
+   single area. Add an `AREAS` layer above `ZONES` and thread it through
+   `build.py` (nav, search index, map, route index).
+2. **No bouldering grade support.** `FREE_SCALE` and `ALP_SCALE` in `build.py`
+   handle French and UIAA. Bouldering needs dan-kyu (級/段) with V and Font
+   conversions, and `protection.py` needs a boulder path that doesn't try to
+   classify trad/sport.
+
+Do the refactor with Akaiwa data only and confirm `make test` still passes before
+adding any Mitake content.

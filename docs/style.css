@@ -360,3 +360,12 @@ tr.rt-row.on .numlink,tr.rt-row:hover .numlink{background:var(--rowk)}
 
 .topohint{font-size:13px;color:var(--ink-2);margin:0 0 14px;padding:9px 12px;background:#EDF2EE;border-left:3px solid var(--sea-2)}
 .topohint b{font-family:var(--fm);font-size:12px}
+
+/* offline indicator */
+#offbar{position:fixed;left:0;right:0;bottom:0;z-index:120;background:var(--rock);color:#fff;
+  font-family:var(--fm);font-size:11.5px;letter-spacing:.06em;text-align:center;padding:7px 10px}
+@media(display-mode:standalone){
+  /* installed on a phone home screen: keep clear of the home indicator */
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .mast{padding-top:env(safe-area-inset-top)}
+}
