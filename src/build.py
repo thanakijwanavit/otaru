@@ -917,27 +917,72 @@ if __name__ == "__main__":
 
 
 # ------------------------------------------------------------------ app data
+def _plain(html):
+    """Strip tags and unescape, for the app's plain-text fields."""
+    import html as _h
+    return _h.unescape(re.sub(r"<[^>]+>", "", html or "")).strip()
+
+
+def topo_layers(crag_id, topo_dir=None):
+    """Which topo files exist for a crag, checked on disk rather than assumed.
+
+    Returns e.g. {"base": "tobira.jpg", "trad": "tobira-trad.png"}. Only the
+    layers actually produced by `make topos` are listed, so a crag whose line
+    extraction was rejected (see CLAUDE.md) simply gets no overlay.
+    """
+    topo_dir = topo_dir or os.path.join(ROOT, "docs", "topo")
+    found = {}
+    if os.path.exists(os.path.join(topo_dir, f"{crag_id}.jpg")):
+        found["base"] = f"{crag_id}.jpg"
+    for layer in ("trad", "sport"):
+        if os.path.exists(os.path.join(topo_dir, f"{crag_id}-{layer}.png")):
+            found[layer] = f"{crag_id}-{layer}.png"
+    return found if "base" in found else {}
+
+
+# Human labels for the bands grade_band() returns. Two scales are kept apart
+# on purpose: the guidebook never equates a UIAA numeral with a French grade,
+# so neither does the app.
+BAND_LABEL = {
+    "alp-easy": "II–IV",   "alp-mid": "IV+–V",  "alp-hard": "V+–VI+",
+    "f5":  "5a–6a",  "f6a": "6a+–6b+",  "f6c": "6c–6c+",
+    "f7a": "7a–7b",  "f7b": "7b+–7c+",  "f8":  "8a+",
+    "other": "Ungraded",
+}
+# Display order, easiest first within each scale, alpine before free.
+BAND_ORDER = ["alp-easy", "alp-mid", "alp-hard",
+              "f5", "f6a", "f6c", "f7a", "f7b", "f8", "other"]
+
+
 def export_app_json(path=None):
     """Export the whole guide as one JSON file for the native app."""
     import json as _j
     from protection import PRO_LABEL
     path = path or os.path.join(ROOT, "app", "AkaiwaGuide", "Resources", "guide.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    out = {"areas": [{
+    present = {grade_band(r["grade"], r.get("kind", "free"))
+               for z in ZONES for c in z["crags"] for r in c["routes"]}
+    out = {"bands": [{"id": b, "label": BAND_LABEL[b]}
+                     for b in BAND_ORDER if b in present],
+           "areas": [{
         "id": "akaiwa", "name": "Otaru Akaiwa", "nameJa": "小樽赤岩",
         "parking": PARKING,
         "zones": [{
             "id": z["id"], "name": z["en"].replace("&amp;", "&"), "nameJa": z["ja"],
             "color": z["color"], "tag": z["tag"],
+            "lede": _plain(z.get("lede")), "intro": _plain(z.get("intro")),
             "crags": [{
                 "id": c["id"], "name": c["en"].replace("&amp;", "&"), "nameJa": c["ja"],
                 "gloss": c["gloss"], "map": c["map"], "acc": c["acc"],
+                "blurb": _plain(c.get("blurb")), "topo": topo_layers(c["id"]),
                 "routes": [{
                     "n": str(r["n"]), "name": r["en"].replace("&amp;", "&"),
                     "nameJa": r["ja"], "grade": r["grade"], "orig": r["orig"],
                     "length": r["length"], "stars": r["stars"],
                     "pro": r.get("pro", "trad"), "proLabel": PRO_LABEL[r.get("pro", "trad")][0],
-                    "note": re.sub(r"<[^>]+>", "", r["note"]),
+                    "note": _plain(r["note"]),
+                    "kind": r.get("kind", "free"),
+                    "band": grade_band(r["grade"], r.get("kind", "free")),
                 } for r in c["routes"]],
             } for c in z["crags"]],
         } for z in ZONES],
@@ -945,4 +990,6 @@ def export_app_json(path=None):
     with open(path, "w") as fh:
         _j.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     n = sum(len(c["routes"]) for z in ZONES for c in z["crags"])
-    print(f"app data: {path} ({n} routes, {os.path.getsize(path)//1024} KB)")
+    t = sum(1 for z in ZONES for c in z["crags"] if topo_layers(c["id"]))
+    print(f"app data: {path} ({n} routes, {t} crags with topos, "
+          f"{os.path.getsize(path)//1024} KB)")

@@ -6,17 +6,28 @@ import SwiftUI
 // `make app-data` from src/data.py. Never edit guide.json by hand.
 
 struct Guide: Codable {
+    /// Grade bands present in the data, easiest first, already labelled by
+    /// src/build.py so the app never has to parse a grade string itself.
+    let bands: [Band]
     let areas: [Area]
+}
+
+struct Band: Codable, Identifiable, Hashable {
+    let id: String
+    let label: String
 }
 
 struct Area: Codable, Identifiable {
     let id: String
     let name: String
     let nameJa: String
+    /// "lat,lon" of the trailhead car park.
     let parking: String
     let zones: [Zone]
 
     var routeCount: Int { zones.reduce(0) { $0 + $1.routeCount } }
+    var cragCount: Int { zones.reduce(0) { $0 + $1.crags.count } }
+    var parkingCoordinate: Coordinate? { Coordinate(csv: parking) }
 }
 
 struct Zone: Codable, Identifiable {
@@ -24,7 +35,11 @@ struct Zone: Codable, Identifiable {
     let name: String
     let nameJa: String
     let color: String
+    /// One-line characterisation from the guidebook, e.g. "The beginner zone".
     let tag: String
+    /// Standfirst and the full approach paragraphs, tags already stripped.
+    let lede: String
+    let intro: String
     let crags: [Crag]
 
     var routeCount: Int { crags.reduce(0) { $0 + $1.routes.count } }
@@ -38,17 +53,16 @@ struct Crag: Codable, Identifiable {
     let gloss: String
     let map: String
     let acc: String
+    let blurb: String
+    /// Which topo files are bundled for this crag. Empty for the crags whose
+    /// line extraction was rejected — see CLAUDE.md.
+    let topo: TopoLayers
     let routes: [Route]
 
     /// Coordinates are only present for some crags; the guidebook has no
     /// coordinates at all, so `acc == "exact"` means verified against a crag
     /// database and anything else is the nearest known reference point.
-    var coordinate: (lat: Double, lon: Double)? {
-        let parts = map.split(separator: ",")
-        guard parts.count == 2,
-              let lat = Double(parts[0]), let lon = Double(parts[1]) else { return nil }
-        return (lat, lon)
-    }
+    var coordinate: Coordinate? { Coordinate(csv: map) }
     var isApproximate: Bool { acc != "exact" }
 
     /// e.g. "6 sport · 9 trad" for the collapsed row.
@@ -60,7 +74,43 @@ struct Crag: Codable, Identifiable {
     }
 }
 
+/// Filenames inside the bundle's `topo/` folder. `base` is the scan; `trad`
+/// and `sport` are transparent overlays holding only that family's route lines.
+struct TopoLayers: Codable {
+    var base: String?
+    var trad: String?
+    var sport: String?
+
+    var hasTopo: Bool { base != nil }
+    /// Which highlight families this crag can actually draw.
+    var families: [ProtectionFamily] {
+        [trad != nil ? .trad : nil, sport != nil ? .sport : nil].compactMap { $0 }
+    }
+}
+
+/// The book draws its topo lines in two colours only, so a highlight can pick
+/// out a family but never an individual route. See CLAUDE.md, "Things already
+/// tried that do NOT work" — per-route line isolation was rejected as unsafe.
+enum ProtectionFamily: String, CaseIterable, Identifiable {
+    case trad, sport
+
+    var id: String { rawValue }
+    var label: String { self == .trad ? "Trad lines" : "Sport lines" }
+    var color: Color { Color(hex: self == .trad ? "#C8202A" : "#17629E") }
+
+    /// Mirrors the grouping in src/topoui.py: mixed rides with trad, top-rope
+    /// with sport, and boulder problems have no drawn line at all.
+    init?(pro: String) {
+        switch pro {
+        case "trad", "mixed":     self = .trad
+        case "sport", "toprope":  self = .sport
+        default:                  return nil
+        }
+    }
+}
+
 struct Route: Codable, Identifiable {
+    /// The number printed in the circle on the topo diagram.
     let n: String
     let name: String
     let nameJa: String
@@ -71,8 +121,19 @@ struct Route: Codable, Identifiable {
     let pro: String
     let proLabel: String
     let note: String
+    /// "free" or "alpine" — which of the two scales `grade` is on.
+    let kind: String
+    /// Coarse difficulty band from src/build.py's `grade_band`. The two scales
+    /// band separately: the guidebook never equates a UIAA numeral with a
+    /// French grade, so neither does this.
+    let band: String
 
+    /// Route numbers restart at each crag and seven names repeat across the
+    /// guidebook, so this is only unique *within* a crag. Anything listing
+    /// routes from more than one crag must use `RouteRef.id`.
     var id: String { "\(n)-\(name)" }
+
+    var family: ProtectionFamily? { ProtectionFamily(pro: pro) }
 
     /// Red for trad, blue for sport — the same convention the guidebook uses
     /// for its printed topo lines. Keep these in sync with src/protection.py.
@@ -88,45 +149,31 @@ struct Route: Codable, Identifiable {
     var starText: String { String(repeating: "★", count: stars) }
 }
 
-// MARK: - Loading
+/// A route together with where it is, for the flat search index.
+struct RouteRef: Identifiable {
+    let route: Route
+    let crag: Crag
+    let zone: Zone
 
-@MainActor
-final class GuideStore: ObservableObject {
-    @Published private(set) var areas: [Area] = []
-    @Published var query: String = ""
-    @Published var proFilter: String? = nil
+    /// Qualified by crag, because `Route.id` collides across crags.
+    var id: String { "\(crag.id)/\(route.id)" }
+    var whereText: String { "\(crag.name) · \(zone.name)" }
+}
 
-    init() { load() }
+// MARK: - Coordinates
 
-    func load() {
-        guard let url = Bundle.main.url(forResource: "guide", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let guide = try? JSONDecoder().decode(Guide.self, from: data) else {
-            assertionFailure("guide.json missing from the bundle - run `make app-data`")
-            return
-        }
-        areas = guide.areas
-    }
+struct Coordinate: Equatable {
+    let lat: Double
+    let lon: Double
 
-    var allZones: [Zone] { areas.flatMap(\.zones) }
-
-    /// Flat route list with its crag and zone, for search and the index.
-    var allRoutes: [(route: Route, crag: Crag, zone: Zone)] {
-        allZones.flatMap { z in z.crags.flatMap { c in c.routes.map { (route: $0, crag: c, zone: z) } } }
-    }
-
-    /// Diacritic- and case-insensitive so "fudo" finds "Fudō", plus Japanese
-    /// names and grades. Mirrors the website's search behaviour.
-    var results: [(route: Route, crag: Crag, zone: Zone)] {
-        var items = allRoutes
-        if let p = proFilter { items = items.filter { $0.route.pro == p } }
-        let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return items }
-        return items.filter { item in
-            let hay = [item.route.name, item.route.nameJa, item.route.grade,
-                       item.route.orig, item.crag.name].joined(separator: " ")
-            return hay.range(of: q, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-        }
+    init?(csv: String) {
+        let parts = csv.split(separator: ",")
+        guard parts.count == 2,
+              let lat = Double(parts[0].trimmingCharacters(in: .whitespaces)),
+              let lon = Double(parts[1].trimmingCharacters(in: .whitespaces))
+        else { return nil }
+        self.lat = lat
+        self.lon = lon
     }
 }
 

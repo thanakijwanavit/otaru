@@ -9,7 +9,7 @@
 
 PY ?= python3
 
-.PHONY: all install topos site serve test clean app-data
+.PHONY: all install topos site serve test clean app-data app-project app-build
 
 all: topos site
 
@@ -33,6 +33,14 @@ test:
 
 app-data:
 	$(PY) -c "import sys;sys.path.insert(0,'src');import build;build.annotate(build.ZONES);build.export_app_json()"
+	$(PY) src/app_assets.py
+
+app-project:
+	cd app && xcodegen generate
+
+app-build: app-project
+	xcodebuild -project app/AkaiwaGuide.xcodeproj -scheme AkaiwaGuide \
+	  -destination 'generic/platform=iOS Simulator' -quiet build
 
 clean:
 	rm -rf build
