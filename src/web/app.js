@@ -195,5 +195,9 @@
   })
   inp.addEventListener('input', function () { render(inp.value) })
 
+  /* ---- Safari asks for a lazy picture only once it is on the screen: ask one and a half screens ahead ---- */
+  var near = new IntersectionObserver(function (list) { list.forEach(function (x) { if (x.isIntersecting) { near.unobserve(x.target); x.target.loading = 'eager' } }) }, { rootMargin: '150% 0px' })
+  $$('img[loading=lazy]').forEach(function (i) { near.observe(i) })
+
   window.AKAIWA = { load: load, openRoute: openRoute, PRO: PRO }
 })();
