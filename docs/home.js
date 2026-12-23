@@ -88,7 +88,7 @@ function head(name, ja, up) { title.innerHTML = name + (ja ? `<span class="ja" l
 function open() { return document.body.classList.contains('exploring') }
 // without 3D the hour picks one of five pictures of the same coast
 function light() { const [a, b] = guide.day[month.value - 1], h = +hour.value; return h < a + 1.75 ? '-dawn' : h > b + .3 ? '-blue' : h > b - .6 ? '-dusk' : h < b - 3.5 ? '-noon' : '' }
-function picture(name) { if (name === 'home' && !open()) name += light(); if (name === shot && name !== 'home') return; shot = name; if (!coast) { const s = $('.coast picture source'), i = $('.coast picture img'); s.srcset = `coast/${name}${open() ? '' : '-tall'}.webp`; i.srcset = ''; i.src = `coast/${name}.webp` } }
+function picture(name) { if (name === 'home' && !open()) name += light(); if (name === shot && name !== 'home') return; shot = name; if (!coast) { const s = $('.coast picture source'), i = $('.coast picture img'); s.srcset = `coast/${name}${open() ? '' : '-tall'}.webp`; i.srcset = ''; i.src = `coast/${name}.webp`; draw() } }
 function explore() {
   if (!document.body.classList.contains('exploring')) { document.body.classList.add('exploring'); coast?.explore(true); coast?.pause(false); history.pushState({ wall: 1 }, '') }
   phone() ? coast?.offset(0, .19) : coast?.offset(.16, 0); measure()
