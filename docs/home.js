@@ -43,7 +43,7 @@ function draw() {
     let at = null
     if (show && coast && hero.classList.contains('live')) at = coast.project(p.place)
     else if (show) {
-      const s = stills[shot + (phone() ? '-tall' : '')], q = s?.pins[p.place], w = hero.clientWidth, h = hero.clientHeight
+      const s = stills[shot + (phone() && !open() ? '-tall' : '')], q = s?.pins[p.place], w = hero.clientWidth, h = $('.coast picture').offsetHeight
       if (q) { const k = Math.max(w / s.w, h / s.h); at = { x: (q[0] - .5) * s.w * k + w / 2, y: (q[1] - .5) * s.h * k + h / 2, on: true } }
     }
     const free = document.body.classList.contains('exploring'), wide = p.wide || 0, room = (free && !phone() ? hero.clientWidth - panel.offsetWidth : hero.clientWidth) - 12
@@ -84,7 +84,8 @@ day(); hour.value = 17.5; sun(); chart()
 /* ---- list of walls ---- */
 const X = '<svg class="ic"><use href="#i-x"/></svg>'
 function head(name, ja, up) { title.innerHTML = name + (ja ? `<span class="ja" lang="ja">${ja}</span>` : ''); back.hidden = !up; back.onclick = up; body.scrollTop = 0 }
-function picture(name) { shot = name; if (!coast) { const s = $('.coast picture source'), i = $('.coast picture img'); s.srcset = `coast/${name}-tall.webp`; i.srcset = ''; i.src = `coast/${name}.webp` } }
+const open = () => document.body.classList.contains('exploring')
+function picture(name) { shot = name; if (!coast) { const s = $('.coast picture source'), i = $('.coast picture img'); s.srcset = `coast/${name}${open() ? '' : '-tall'}.webp`; i.srcset = ''; i.src = `coast/${name}.webp` } }
 function explore() {
   if (!document.body.classList.contains('exploring')) { document.body.classList.add('exploring'); coast?.explore(true); coast?.pause(false); history.pushState({ wall: 1 }, '') }
   phone() ? coast?.offset(0, .19) : coast?.offset(.16, 0); measure()
@@ -93,14 +94,14 @@ const rest = () => coast?.offset(0, phone() ? -.13 : 0) // on a phone the cliffs
 function leave(fromBack) { document.body.classList.remove('exploring'); panel.classList.remove('tall'); zone = null; picture('home'); rest(); coast?.explore(false); measure(); draw(); if (fromBack !== true && history.state?.wall) history.back() }
 addEventListener('popstate', () => { if (document.body.classList.contains('exploring')) leave(true) })
 function allZones() {
-  zone = null; picture('home'); explore(); head('Choose a wall')
+  zone = null; explore(); picture('home'); head('Choose a wall')
   body.innerHTML = `<ul class="plist">${zones.map(z => `<li><button data-z="${z.id}"><b>${z.en}</b><small>${z.tag}</small><span class="num">${z.crags.reduce((a, c) => a + c.routes.length, 0)}</span></button></li>`).join('')}</ul>`
   coast?.look(phone() ? [-900, 330, -1500] : [-700, 300, -1250], [-60, 90, -40], 2.4); draw()
 }
 const VIEW = { west: [['west-wall', 'crystal', 'face44'], { side: -150, far: 430, up: 70 }], naka: [['tobira', 'oku-risu'], { side: -170, far: 380, up: 70 }], koganto: [['neko', 'east-chimney'], { side: -260, far: 420, up: 60 }], bigwall: [['east-chimney'], { side: 150, far: 420, up: 40 }], ridges: [['table'], { side: -190, far: 400, up: 60 }] }
 function fly(z) { const v = VIEW[z]; if (v) coast?.go(v[0].map(c => spot(c).id), v[1]); else coast?.look([-1450, 260, -900], [-840, 110, -60], 3) }
 function openZone(id) {
-  zone = zones.find(z => z.id === id); picture(id); explore(); head(zone.en, zone.ja, allZones); fly(id)
+  zone = zones.find(z => z.id === id); explore(); picture(id); head(zone.en, zone.ja, allZones); fly(id)
   body.innerHTML = `<p>${zone.lede}</p>${zone.crags.some(c => c.map) ? '' : '<p class="quiet">The book has no coordinates for these towers, so there is no pin. The camera shows the coast west of the pass.</p>'}<ul class="plist">${zone.crags.map(c => `<li><button data-c="${c.id}"><b>${c.en}</b><small>${c.gloss || c.ja || ''}</small>${c.acc === 'exact' ? `<span data-sun="${c.map}"></span>` : ''}<span class="num">${c.routes.length}</span></button></li>`).join('')}</ul><h3 style="margin:28px 0 10px">Approach</h3>${zone.intro}<p><a class="btn" href="zone-${id}.html">Open the full page</a></p>`
   sun(); draw()
 }

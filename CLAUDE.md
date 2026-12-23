@@ -9,29 +9,33 @@ at https://otaru-climbing.tenxor.sh/
 ```
 src/data.py         all route content (the single source of truth)
 src/protection.py   derives trad/sport/mixed/toprope/boulder from the book's markers
-src/topo.py         crops topo diagrams out of the scans, extracts route-line layers
-src/topoui.py       the linked topo viewer (CSS + JS + rendering)
-src/extras.py       search overlay, map, responsive fixes
-src/build.py        renders every page; run last
-src/make_topos.py   entry point for the topo pipeline
-src/gridtool.py     overlays a measurement grid on an image, for reading coordinates by eye
+src/build.py        renders every page into docs/; run last
+src/web/            site.css, app.js (all pages), home.js (first screen), coast.js (the 3D relief), fonts
+src/web/dist/       coast.js bundled with three.js: npx esbuild coast.js --bundle --minify --format=esm
+src/bake.py         GSI elevation and photo tiles -> src/coast (height, photo). Run once
+src/sun.py          sun on the walls, per pin, month and quarter hour -> src/coast/sun.json. Run once
+src/web/stills.*    renders the still pictures of the relief (reduced motion, no 3D, zone pages, share picture)
+src/tiles.py        GSI map tiles around the cliffs -> src/tiles, so the map asks no other server
+src/fonts.py        cuts the two typefaces to the characters in use; run again when new kanji appear
+src/mapjs.py        the Leaflet map
+src/pwa.py          manifest, icons, service worker. Its version is a hash of the files
+src/topo.py         cuts the drawings out of the scans, extracts the printed route lines as layers
+src/make_topos.py   entry point for the topos; BOXES holds the edges of each drawing, set by eye
+src/appearance/     the appearance control (one symbol, no word)
 tests/test_site.py  browser tests
-docs/               generated site. docs/img/ is committed input, NOT generated
-build/              intermediate topo output, gitignored
+docs/               generated site. docs/img, docs/topo and docs/design-book are kept, everything else is rewritten
 ```
 
 ## Build
 
 ```bash
-make install      # deps; also needs: apt-get install tesseract-ocr tesseract-ocr-jpn
-make topos        # slow, OCR-verified; only needed if topo.py or the scans change
+make topos        # only if topo.py, the boxes or the scans change
 make site         # fast
 make test         # browser tests, must pass before pushing
 make serve        # preview
 ```
 
-`make site` wipes everything in `docs/` **except `docs/img/`**, which holds the 88 page
-scans and is committed input.
+Read `docs/design-book/README.md` before you change how anything looks.
 
 ## Conventions that carry meaning
 
@@ -62,15 +66,14 @@ Please don't burn time re-discovering these.
 4. **A "smarter" diagram crop constrained to one page half.** Made things 47% worse
    by swallowing the facing text page on wide spreads. Reverted.
 5. **OCR to locate in-diagram labels.** Returns `NN`, `SN`, `KN` — misread rock
-   hatching. OCR is only reliable enough to *count* Japanese characters, which is how
-   the crop trimming verifies itself.
+   hatching.
+6. **Trimming the Japanese text off the top of a drawing by rule.** It took rock detail for
+   print and cut the tops off 17 drawings, route numbers included. The edges are now in
+   `BOXES` in `make_topos.py`. A line of Japanese above a drawing is better than a missing top.
 
 ## Unfinished: translate the labels drawn inside the diagrams
 
-The only outstanding item. The title banners, page headers and Japanese intro
-paragraphs are already stripped (65% reduction, OCR-verified per crag, kept only
-where it measurably helped). What remains is the spatial labels drawn *inside* the
-illustrations: 赤壁上部 "Red Wall upper", 遊歩道へ "to the trail", 東面 "East face",
+The only outstanding item: the labels drawn *inside* the illustrations: 赤壁上部 "Red Wall upper", 遊歩道へ "to the trail", 東面 "East face",
 西奥壁 "Nishi-Oku Wall", and so on.
 
 Remaining Japanese is concentrated in seven diagrams — do these first:
@@ -87,13 +90,13 @@ Remaining Japanese is concentrated in seven diagrams — do these first:
 
 Suggested approach, since OCR can't locate them:
 
-1. `python src/gridtool.py build/topo/maten.jpg /tmp/g.png 0,0,1,1 5 2.5`
+1. `python src/gridtool.py docs/topo/maten.jpg /tmp/g.png 0,0,1,1 5 2.5`
    overlays a labelled percentage grid.
 2. **Look at the image** and read off each label's position and text.
 3. Store as data — `{crag_id: [{x, y, w, ja, en}]}` — next to `data.py`.
 4. Composite English over the Japanese with PIL during `make topos`: fill the
    original label's box with the local background colour, then draw the English.
-5. Verify with `topo.japanese_chars()` before and after; keep only if it drops.
+5. Look at the result beside the scan before you keep it.
 
 **Do not paint labels at guessed coordinates.** Covering a route line or a belay
 marker on a climbing topo is a real safety problem, and it was the reason this step
@@ -113,13 +116,12 @@ and the book records seven fatalities.
 
 **The PWA is the primary mobile experience** and is built automatically by
 `make site`. `src/pwa.py` emits the manifest, icons and a service worker that
-precaches ~186 assets — every page, the CSS/JS, all topo diagrams and the
-web-sized scans. Verified working with the network cut: pages load, topos paint,
+precaches ~380 files: every page, the CSS/JS, all topo diagrams, the web-sized scans,
+the relief and the contour map. Verified working with the network cut: pages load, topos paint,
 search and filters function. Akaiwa has no signal, so this is the feature that
 matters most at the crag.
 
-Bump `CACHE_VERSION` in `src/pwa.py` whenever cached assets change, or installed
-phones keep serving the old build.
+The cache version is a hash of the files, so installed phones take a new build by themselves.
 
 **The native iOS app** in `app/` is SwiftUI source only. It cannot be built or run
 on Linux — Xcode and the Simulator are macOS-only. `make app-data` regenerates

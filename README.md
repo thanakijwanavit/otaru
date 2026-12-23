@@ -4,14 +4,15 @@
 
 English translation and reorganisation of the *Akaiwa Climbing Guidebook* (赤岩クライミングガイドブック, 2014) — Hokkaido's largest climbing area, 194 routes across six zones, four kilometres north of Otaru.
 
+- **The coast in 3D**: the real cliffs from GSI Japan elevation data, with every verified pin and the sun by month and hour
 - All grades converted from YDS to **French sport grades**, originals retained
 - All 88 original guidebook pages included as scans, with the fold-out route topos
 - **Site-wide search** — press `/` anywhere; matches English, Japanese and grades, and ignores macrons (`fudo` finds Fudō)
-- **Topo diagrams paired with the routes** — each crag's diagram is auto-isolated from the scanned spread and shown beside its route table, with an English key replacing the Japanese legend; tapping a route highlights the guidebook's own red trad / blue sport lines
+- **Topo diagrams paired with the routes** — each crag's whole drawing is cut from the scanned spread and shown beside its route list, with an English key; tapping a route highlights the guidebook's own red trad / blue sport lines
 - **Trad / sport filter** on both the route list and the maps, derived from the guidebook's own protection notes (92 sport, 118 trad, 3 either, 10 top-rope, 9 boulder)
 - **Interactive maps** — every crag on one map, plus a map on each zone page, with directions from each pin
 - Filterable index of every route by grade, type and zone
-- Works offline-ish: no CDN dependencies except map tiles and webfonts
+- Works without signal after the first visit. Nothing comes from another server, except the optional street map
 
 ## Contents
 
@@ -28,8 +29,8 @@ English translation and reorganisation of the *Akaiwa Climbing Guidebook* (赤�
 ## Building
 
 ```bash
-make install    # deps (also needs tesseract-ocr + tesseract-ocr-jpn)
-make topos      # regenerate topo diagrams — slow, only if scans/topo.py change
+make install    # browser for the tests; Python packages come through uv
+make topos      # cut the topo drawings again, only if the scans or their edges change
 make site       # regenerate the site into docs/
 make test       # browser tests
 make serve      # preview on localhost:8000
