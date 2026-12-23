@@ -1,7 +1,7 @@
 /* Akaiwa guide service worker.
    Precaches the guide itself so it works with no signal at the crag.
    Full-resolution scans (img/full/*) are cached on demand instead. */
-const VERSION = 'akaiwa-de2180bd6c';
+const VERSION = 'akaiwa-5cee2735b3';
 const CORE = [
 "access.html",
 "app.js",
@@ -319,7 +319,6 @@ const CORE = [
 "topo/daikoku-sport.png",
 "topo/daikoku-trad.png",
 "topo/daikoku.jpg",
-"topo/doryoku-trad.png",
 "topo/doryoku.jpg",
 "topo/double-band-trad.png",
 "topo/double-band.jpg",
@@ -341,7 +340,6 @@ const CORE = [
 "topo/kannon.jpg",
 "topo/mado-trad.png",
 "topo/mado.jpg",
-"topo/maten-sport.png",
 "topo/maten-trad.png",
 "topo/maten.jpg",
 "topo/minazuki-ridge-sport.png",
@@ -365,7 +363,6 @@ const CORE = [
 "topo/oku-risu.jpg",
 "topo/pinnacle-trad.png",
 "topo/pinnacle.jpg",
-"topo/table-sport.png",
 "topo/table-trad.png",
 "topo/table.jpg",
 "topo/tobira-sport.png",

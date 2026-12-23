@@ -1,25 +1,24 @@
 # Otaru Akaiwa climbing guide — static site build
 #
 #   make install   one-time setup
-#   make topos     regenerate cropped topo diagrams  (slow: OCR per crag)
+#   make topos     regenerate cropped topo diagrams  (from the scans)
 #   make site      regenerate the HTML/CSS/JS into docs/
 #   make serve     preview at http://localhost:8000
 #   make test      browser tests against docs/
 #   make all       topos + site
 
-PY ?= python3
+# Python packages come through uv, nothing is installed into the system
+PY ?= uv run -q --with pillow python
 
 .PHONY: all install topos site serve test clean app-data
 
 all: topos site
 
 install:
-	$(PY) -m pip install -r src/requirements.txt
-	$(PY) -m playwright install chromium
-	@echo "Also required for 'make topos': tesseract-ocr and tesseract-ocr-jpn"
+	uv run -q --with playwright python -m playwright install chromium
 
 topos:
-	$(PY) src/make_topos.py
+	uv run -q --with opencv-python-headless --with numpy python src/make_topos.py
 
 site:
 	$(PY) src/build.py
@@ -29,7 +28,7 @@ serve:
 	@cd docs && $(PY) -m http.server 8000
 
 test:
-	$(PY) tests/test_site.py
+	uv run -q --with playwright python tests/test_site.py
 
 app-data:
 	$(PY) -c "import sys;sys.path.insert(0,'src');import build;build.annotate(build.ZONES);build.export_app_json()"

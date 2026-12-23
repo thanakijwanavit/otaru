@@ -32,7 +32,7 @@
     if (!c.topo) return c.scans.length ? '<figure class="topofig"><a class="topostage" href="img/full/' + c.scans[0][0] + '"><img class="base" src="img/web/' + c.scans[0][0] + '" data-full="img/full/' + c.scans[0][0] + '" alt="' + c.scans[0][1] + '"></a></figure><p class="hint">This topo is a photograph, so its lines cannot be lit. Look for number ' + r.n + '.</p>' : ''
     var t = c.topo, f = family(r.p), lit = f && t[f]
     return '<figure class="topofig"><div class="topostage' + (lit ? ' dim hl-' + f : '') + '"><img class="base" src="topo/' + t.img + '" data-full="img/full/' + t.src + '" width="' + t.w + '" height="' + t.h + '" alt="Topo of ' + c.en + ', drawn in the guidebook. Tap to zoom.">' + (lit ? '<img class="layer l-' + f + '" src="topo/' + c.id + '-' + f + '.png" alt="">' : '') + '</div></figure>' +
-      '<p class="hint">' + (lit ? 'Lit: all the book’s ' + (f === 'trad' ? 'red trad' : 'blue sport') + ' lines on this drawing. ' : '') + 'Find the circle with number <b>' + r.n + '</b>. That is this route.</p>'
+      '<p class="hint">' + (!t.trad && !t.sport ? 'This page is a photograph of the whole slope. The book prints names on it and no route lines.</p>' : (lit ? 'Lit: all the book’s ' + (f === 'trad' ? 'red trad' : 'blue sport') + ' lines on this drawing. ' : '') + 'Find the circle with number <b>' + r.n + '</b>. That is this route.</p>')
   }
   var sheet = $('#route')
   function openRoute(crag, i, push) {

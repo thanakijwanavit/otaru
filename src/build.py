@@ -142,9 +142,10 @@ def topo_pane(c, meta):
             layers += f'<img class="layer l-{f}" src="topo/{c["id"]}-{f}.png" alt="" loading="lazy">'
             btns += f'<button class="p-{f}" data-g="{f}" aria-pressed="false">Light {f} lines</button>'
     return (f'<figure class="topofig"><div class="topostage"><img class="base" src="topo/{m["img"]}" data-full="img/full/{m["src"]}" alt="Topo of {plain(c["en"])}, drawn in the guidebook" loading="lazy" width="{m["w"]}" height="{m["h"]}">{layers}</div>'
-            f'<div class="topobar">{btns}<button class="zoom" data-full="img/full/{m["src"]}">Full scan</button></div>{key}</figure>'), True
+            f'<div class="topobar">{btns}<button class="zoom" data-full="img/full/{m["src"]}">Full scan</button></div>{key}</figure>'), bool(btns) or "photo"
 
 def topo_hint(has):
+    if has == "photo": return '<p class="quiet">This page is a photograph of the whole slope. The book prints names on it and no route lines.</p>'
     if has: return '<p class="quiet">The circles on the drawing carry the same numbers as the list. Tap a number: the guidebook’s own red trad or blue sport lines light up, all of that family together, and the printed number tells you which one is yours. No single line is guessed.</p>'
     return '<p class="quiet">This topo is a photograph, so its lines cannot be lit. The numbers on the picture match the list.</p>'
 

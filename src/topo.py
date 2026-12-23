@@ -33,54 +33,6 @@ def diagram_box(img, pad=0.012):
     return x0, y0, x1, y1
 
 
-def _text_rows(crop):
-    """Row scores for printed prose: count of glyph-sized dark blobs per row."""
-    g = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-    bw = cv2.threshold(g, 110, 255, cv2.THRESH_BINARY_INV)[1]
-    n, lab, st, _ = cv2.connectedComponentsWithStats(bw, 8)
-    score = np.zeros(g.shape[0])
-    for i in range(1, n):
-        x, y, ww, hh, a = st[i]
-        if 4 <= hh <= 26 and 3 <= ww <= 30 and a > 8:
-            score[y:y + hh] += 1
-    return score
-
-
-def trim_prose_top(crop, max_frac=0.45, min_glyphs=8):
-    """Cut the title banner and Japanese intro paragraph off the top of a crop.
-
-    Only the top band is touched, so the illustration itself can never be
-    damaged. The caller keeps the result only if it measurably reduces the
-    amount of Japanese text.
-    """
-    h = crop.shape[0]
-    rs = _text_rows(crop)
-    band = int(h * max_frac)
-    hits = np.nonzero(rs[:band] >= min_glyphs)[0]
-    if len(hits) == 0:
-        return crop, 0
-    cut = int(hits.max()) + int(0.015 * h)
-    if cut > band or cut < 8:
-        return crop, 0
-    return crop[cut:, :], cut
-
-
-def japanese_chars(img, conf=60):
-    """Count confidently-recognised Japanese characters, for verification."""
-    try:
-        import pytesseract, re
-        from PIL import Image
-    except Exception:
-        return -1
-    up = cv2.resize(img, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
-    d = pytesseract.image_to_data(
-        Image.fromarray(cv2.cvtColor(up, cv2.COLOR_BGR2RGB)),
-        lang="jpn", config="--psm 6", output_type=pytesseract.Output.DICT)
-    pat = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
-    return sum(len(pat.findall(t)) for i, t in enumerate(d["text"])
-               if int(d["conf"][i]) > conf)
-
-
 def _mask(hsv, ranges):
     m = None
     for lo, hi in ranges:
@@ -100,7 +52,10 @@ def line_masks(diag, min_area=70):
         clean = np.zeros_like(m)
         kept = 0
         for i in range(1, n):
-            if stats[i][4] >= min_area:
+            _, _, ww, hh, area = stats[i]
+            # letters are small, a line of text is flat and dense, a label is a filled box: none is a route line
+            fill = area / (ww * hh)
+            if area >= min_area and max(ww, hh) >= 34 and not (min(ww, hh) >= 14 and fill > .5) and not (hh <= 26 and fill > .25):
                 clean[lab == i] = 255
                 kept += 1
         out[name] = (clean, kept, int(clean.sum() // 255))
@@ -118,7 +73,7 @@ def layer_png(mask, colour, path, thicken=2):
     cv2.imwrite(path, rgba, [cv2.IMWRITE_PNG_COMPRESSION, 9])
 
 
-def build(src_dir, out_dir, jobs, max_w=1000):
+def build(src_dir, out_dir, jobs, boxes, photos, max_w=1500):
     """jobs: list of (crag_id, image_file). Returns metadata dict."""
     os.makedirs(out_dir, exist_ok=True)
     meta = {}
@@ -130,26 +85,23 @@ def build(src_dir, out_dir, jobs, max_w=1000):
         box = diagram_box(im)
         if not box:
             continue
-        x0, y0, x1, y1 = box
+        # the whole drawing, set by eye for each crag: the tops carry the route numbers
+        x0, y0, x1, y1 = (hand or found for hand, found in zip(boxes.get(crag_id, (None,) * 4), box))
         diag = im[y0:y1, x0:x1]
-        # strip the green title banner and the Japanese intro paragraph, but
-        # only if OCR confirms it actually reduces the Japanese on the picture
-        before = japanese_chars(diag)
-        trimmed, cut = trim_prose_top(diag)
-        if cut and before >= 0:
-            after = japanese_chars(trimmed)
-            if after < before:
-                diag = trimmed
+        plain = im.copy()
+        for a, b, c, d in photos.get(crag_id, ()): plain[b:d, a:c] = 255   # a photo on the page has no printed lines
+        plain = plain[y0:y1, x0:x1]
         if diag.shape[1] > max_w:
             s = max_w / diag.shape[1]
             diag = cv2.resize(diag, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-        masks = line_masks(diag)
+            plain = cv2.resize(plain, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+        masks = line_masks(plain)
         red_px = masks["red"][2]; blue_px = masks["blue"][2]
-        if red_px + blue_px < 260:          # no usable printed lines
+        if red_px + blue_px < 260 and crag_id not in photos:          # no usable printed lines
             continue
         base = f"{crag_id}"
         cv2.imwrite(os.path.join(out_dir, base + ".jpg"), diag,
-                    [cv2.IMWRITE_JPEG_QUALITY, 84, cv2.IMWRITE_JPEG_OPTIMIZE, 1])
+                    [cv2.IMWRITE_JPEG_QUALITY, 80, cv2.IMWRITE_JPEG_OPTIMIZE, 1])
         if red_px >= 130:
             layer_png(masks["red"][0], (40, 20, 255), os.path.join(out_dir, base + "-trad.png"))
         if blue_px >= 130:

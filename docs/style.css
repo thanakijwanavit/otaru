@@ -74,6 +74,7 @@ dialog::backdrop{background:#04101799}
 .sbox{max-width:760px;margin:0 auto;background:var(--paper);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;max-height:82dvh}
 .sfield{display:flex;align-items:center;gap:6px;border-bottom:2px solid var(--ink);padding:0 10px 0 22px}
 .sbox input{flex:1;min-width:0;border:0;background:none;height:74px;font-size:23px;font-weight:560;outline:0;box-shadow:none}
+.sbox input::-webkit-search-cancel-button{display:none}
 .sbox input::placeholder{color:var(--ink-3);opacity:1}
 .sres{overflow:auto;overscroll-behavior:contain}
 .sres a{display:grid;grid-template-columns:78px 1fr;gap:2px 16px;align-items:baseline;padding:11px 22px;text-decoration:none;border-bottom:1px solid var(--line)}
@@ -133,7 +134,7 @@ dialog::backdrop{background:#04101799}
 .pin::before{content:"";position:absolute;left:0;bottom:0;width:2px;height:var(--stem,54px);background:#fff}
 .pin::after{content:"";position:absolute;left:-5px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px var(--night)}
 .pin:hover span,.pin.on span,.pin:focus-visible span{background:var(--sun);color:var(--sun-ink)}.pin:hover small,.pin.on small,.pin:focus-visible small{color:#4a3a00}
-.pin span,.pin::before{transition:opacity .25s,background-color .15s,color .15s}.pin.bare:not(:hover,:focus-visible) span,.pin.bare:not(:hover,:focus-visible)::before{opacity:0;pointer-events:none}
+.pin span,.pin::before{transition:opacity .25s,background-color .15s,color .15s}.pin.on{z-index:2}.pin.bare:not(:hover,:focus-visible) span,.pin.bare:not(:hover,:focus-visible)::before{opacity:0;pointer-events:none}
 .pin:focus-visible{outline:3px solid var(--sun);outline-offset:10px;box-shadow:none;border-radius:2px}.pin.off{opacity:0;pointer-events:none}
 .pin.car::after{background:#fff;border-radius:2px}
 .sunbar{position:absolute;z-index:4;left:var(--gap);right:calc(var(--gap) + 60px);bottom:26px;display:flex;align-items:center;gap:22px}
@@ -319,7 +320,7 @@ table.rt{width:100%;border-collapse:collapse;display:block}table.rt tbody{displa
 .mapbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);background:var(--paper);border-radius:var(--r);overflow:hidden}.mapbox #map{border-radius:0}
 #mapinfo{padding:26px 26px 30px;overflow:auto;max-height:min(72vh,760px);font-size:16px}#mapinfo p{margin:10px 0 0;color:var(--ink-2)}#mapinfo ul{list-style:none;margin:16px 0 0;padding:0}#mapinfo li{border-top:1px solid var(--line);padding:11px 0;display:flex;justify-content:space-between;gap:12px}#mapinfo li a{font-weight:660}#mapinfo .acc{color:var(--ink-3);font-size:15px}
 .leaflet-marker-icon.chosen .mpin{background:var(--sun)!important}
-@media(max-width:800px){.mapbox{grid-template-columns:1fr}.mapbox #map,.mapbox #map.mini{height:min(54svh,440px)}#mapinfo{padding:20px;max-height:none;min-height:150px}}
+@media(max-width:800px){.mapbox{grid-template-columns:1fr}.mapbox #map,.mapbox #map.mini{height:330px}#mapinfo{padding:20px;max-height:none;min-height:150px}}
 .leaflet-control-layers{background:var(--paper)!important;color:var(--ink);font-size:15.5px}.leaflet-control-layers label{padding:5px 4px}.leaflet-control-attribution{font-size:13px!important}
 .mapfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}.mapfilter .lbl{margin-right:6px;font-size:16px}
 .maplegend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;font-size:15.5px}.maplegend span{display:flex;align-items:center;gap:9px}.maplegend i{width:14px;height:14px;border-radius:50%}.maplegend i.dash{border:2.5px dashed currentColor}

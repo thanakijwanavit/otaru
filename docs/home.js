@@ -30,9 +30,10 @@ Object.assign(pin('Parking<small>start here</small>', places.find(p => p.park).i
 /* the headline, the sun controls and other labels keep their place: a label that would cover them shows its dot only */
 let taken = []
 function measure() {
-  const o = hero.getBoundingClientRect(), box = (e, m = 10) => { const r = e.getBoundingClientRect(); return [r.left - o.left - m, r.top - o.top - m, r.right - o.left + m, r.bottom - o.top + m] }
-  taken = document.body.classList.contains('exploring') ? (phone() ? [[0, 0, hero.clientWidth, 64], [hero.clientWidth - 64, 0, hero.clientWidth, 116]] : [[0, 0, 64, 66]]) : [...document.querySelectorAll('.say h1,.say p,.choose')].map(e => box(e))
-  for (const p of pins) p.wide = p.el.firstChild.offsetWidth, p.tall = p.el.firstChild.offsetHeight, p.stem = parseFloat(p.el.style.getPropertyValue('--stem'))
+  const o = hero.getBoundingClientRect(), box = (r, m = 10) => [r.left - o.left - m, r.top - o.top - m, r.right - o.left + m, r.bottom - o.top + m]
+  const lines = e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()] }
+  taken = document.body.classList.contains('exploring') ? (phone() ? [[0, 0, hero.clientWidth, 64], [hero.clientWidth - 64, 0, hero.clientWidth, 116]] : [[0, 0, 64, 66]]) : [...document.querySelectorAll('.say h1,.say p')].flatMap(lines).concat($('.choose').getBoundingClientRect()).map(r => box(r))
+  for (const p of pins) p.wide = p.el.firstChild.offsetWidth, p.tall = p.el.firstChild.offsetHeight, p.stem ??= parseFloat(p.el.style.getPropertyValue('--stem'))
 }
 const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
 function draw() {
@@ -48,9 +49,15 @@ function draw() {
     const free = document.body.classList.contains('exploring'), wide = p.wide || 0, room = (free && !phone() ? hero.clientWidth - panel.offsetWidth : hero.clientWidth) - 12
     const on = !!at && at.on && !taken.some(t => hits([at.x - 8, at.y - 8, at.x + 8, at.y + 8], t)) && at.x > 8 && at.x < room - 20 && at.y > 90 && at.y < hero.clientHeight * (free && phone() ? .42 : .9)
     if (on !== p.on) { p.on = on; p.el.classList.toggle('off', !on); p.el.tabIndex = on ? 0 : -1 }
-    if (on) { p.el.style.transform = `translate3d(${at.x.toFixed(1)}px,${at.y.toFixed(1)}px,0)`; const dx = Math.min(0, room - at.x - wide), r = [at.x + dx, at.y - p.stem - p.tall, at.x + dx + wide, at.y - p.stem], bare = r[1] < 6 || full.some(t => hits(r, t))
-      p.el.firstChild.style.translate = `${dx.toFixed(0)}px`; if (bare !== p.bare) { p.bare = bare; p.el.classList.toggle('bare', bare) }
-      if (!bare) full.push([r[0] - 6, r[1] - 6, r[2] + 6, r[3] + 6]) }
+    if (on) { p.el.style.transform = `translate3d(${at.x.toFixed(1)}px,${at.y.toFixed(1)}px,0)`; p.at = at; p.dx = Math.min(0, room - at.x - wide); p.dot = [at.x - 7, at.y - 7, at.x + 7, at.y + 7] }
+  }
+  // the chosen pin gets its label first, then the others where there is room
+  for (const p of pins.filter(p => p.on).sort((a, b) => b.el.classList.contains('on') - a.el.classList.contains('on'))) {
+    const place = k => [p.at.x + p.dx, p.at.y - k - p.tall, p.at.x + p.dx + p.wide, p.at.y - k], bad = r => r[1] < 6 || full.some(t => hits(r, t)) || pins.some(o => o !== p && o.on && hits(r, o.dot))
+    const stem = bad(place(p.stem)) ? 20 : p.stem, r = place(stem), bare = bad(r) && !p.el.classList.contains('on')
+    if (stem !== p.now) { p.now = stem; p.el.style.setProperty('--stem', stem + 'px') }
+    p.el.firstChild.style.translate = `${p.dx.toFixed(0)}px`; if (bare !== p.bare) { p.bare = bare; p.el.classList.toggle('bare', bare) }
+    if (!bare) full.push([r[0] - 6, r[1] - 6, r[2] + 6, r[3] + 6])
   }
 }
 
@@ -80,7 +87,7 @@ function head(name, ja, up) { title.innerHTML = name + (ja ? `<span class="ja" l
 function picture(name) { shot = name; if (!coast) { const s = $('.coast picture source'), i = $('.coast picture img'); s.srcset = `coast/${name}-tall.webp`; i.srcset = ''; i.src = `coast/${name}.webp` } }
 function explore() {
   if (!document.body.classList.contains('exploring')) { document.body.classList.add('exploring'); coast?.explore(true); coast?.pause(false); history.pushState({ wall: 1 }, '') }
-  phone() ? coast?.offset(0, .24) : coast?.offset(.16, 0); measure()
+  phone() ? coast?.offset(0, .19) : coast?.offset(.16, 0); measure()
 }
 const rest = () => coast?.offset(0, phone() ? -.13 : 0) // on a phone the cliffs stand below the headline
 function leave(fromBack) { document.body.classList.remove('exploring'); panel.classList.remove('tall'); zone = null; picture('home'); rest(); coast?.explore(false); measure(); draw(); if (fromBack !== true && history.state?.wall) history.back() }

@@ -3,9 +3,9 @@
 """Generate the cropped topo diagrams and their route-line overlay layers.
 
 Reads the committed page scans from docs/img/full and writes to docs/topo.
-Slow (OCR verification per crag), so it is a separate step from the site build.
+A separate step from the site build:
 
-    python src/make_topos.py
+    uv run -q --with opencv-python-headless --with numpy python src/make_topos.py
 """
 import json
 import os
@@ -31,6 +31,24 @@ SOURCE_OVERRIDES = {
 }
 
 
+# Where the drawing lies on its scan: left, top, right, bottom. None = found by its green ground.
+BOXES = {
+    "tobira": (None, 235, None, None), "naka-chimney": (None, 295, None, None), "naka-risu": (None, 204, None, None),
+    "double-band": (None, 272, None, None), "oku-risu": (None, 295, None, None), "oku-chimney": (None, 278, None, None),
+    "fireman": (60, 180, 640, 862), "kannon": (None, 228, None, None), "tricouni": (80, 110, 1440, 885),
+    "yondan": (170, 262, 625, 915), "neko": (85, 252, 690, 905), "uma": (100, 235, 680, 870), "pinnacle": (85, 100, 640, 1010),
+    "east-chimney": (60, 235, 1480, 850), "table": (50, 90, 1480, 1000), "ebisu": (60, 140, 705, 985), "daikoku": (60, 95, 1430, 985),
+    "fudo": (None, 104, None, None), "minazuki-ridge": (80, 110, 725, 995), "maten": (None, 90, None, None), "mado": (75, 98, 650, 1000),
+    "doryoku": (55, 85, 1465, 1015), "gakkari": (95, 140, 1430, 1015), "belgium": (75, 190, 680, 985),
+    "bigwall-left": (85, 60, 1000, None), "bigwall-right": (60, 60, 1010, None), "nishi-oku": (None, 168, None, None),
+    "crystal": (105, 148, 650, 815), "face44": (850, 230, 1425, 775),
+}
+
+
+# Photos on those scans. Brown rock and blue sky are not route lines.
+PHOTOS = {"doryoku": [(0, 0, 1519, 1075)], "table": [(1060, 610, 1450, 990)], "maten": [(1060, 640, 1480, 1075)]}
+
+
 def main():
     if not os.path.isdir(IMG_FULL):
         raise SystemExit(f"missing page scans: {IMG_FULL}")
@@ -41,7 +59,7 @@ def main():
     ]
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.dirname(META), exist_ok=True)
-    meta = build_topos(IMG_FULL, OUT, jobs)
+    meta = build_topos(IMG_FULL, OUT, jobs, BOXES, PHOTOS)
     with open(META, "w") as fh:
         json.dump(meta, fh, indent=0)
     print(f"topos: {len(meta)} of {len(jobs)} candidate crags")

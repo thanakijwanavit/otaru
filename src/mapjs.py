@@ -9,12 +9,12 @@ MAP_JS = r"""
   var pts=window.MAPPTS||[];
   if(!pts.length)return;
   var filter=null, markers=[];
-  var map=L.map(el,{scrollWheelZoom:false});
+  var map=L.map(el,{scrollWheelZoom:false,zoomSnap:.5});
   var gsi='<a href="https://maps.gsi.go.jp/development/ichiran.html">\u56fd\u571f\u5730\u7406\u9662 / GSI Japan</a>';
   // the GSI tiles lie in this site (src/tiles.py), so the map asks no other server and works without signal
   var box=L.latLngBounds([43.2285,140.9760],[43.2435,141.0085]), fine=L.Browser.retina;
   function gsiLayer(n){return L.tileLayer('tiles/'+n+'/{z}/{x}/{y}.webp',{minZoom:13,maxZoom:18,minNativeZoom:fine?13:14,maxNativeZoom:fine?16:17,tileSize:fine?128:256,zoomOffset:fine?1:0,bounds:box,attribution:gsi})}
-  function hold(on){map.setMaxBounds(on?box:null);map.setMinZoom(on?14:0)}
+  function hold(on){map.setMaxBounds(on?box:null);map.setMinZoom(on?14.5:0)}
   var bases={'Contours':gsiLayer('std'),'Aerial photo':gsiLayer('seamlessphoto'),
     'Streets':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'})};
   bases['Contours'].addTo(map); L.control.layers(bases,null,{collapsed:false,position:'bottomleft'}).addTo(map);
@@ -22,7 +22,7 @@ MAP_JS = r"""
   var group=[], chosen=null, info=document.getElementById('mapinfo'), empty=info.innerHTML;
   function show(){
     info.innerHTML=chosen?chosen.__say(filter):empty;
-    markers.forEach(function(m){ var e=m.getElement(); if(e) e.classList.toggle('chosen',m===chosen) });
+    markers.forEach(function(m){ var e=m.getElement(); if(e) { e.classList.toggle('chosen',m===chosen); e.setAttribute('aria-label',m.options.title) } });
   }
   pts.forEach(function(p){
     var icon=L.divIcon({
@@ -40,7 +40,7 @@ MAP_JS = r"""
       if(p.pro.sport) bits.push('<span class="pro p-sport">'+p.pro.sport+' sport</span>');
       if(p.pro.trad)  bits.push('<span class="pro p-trad">'+p.pro.trad+' trad</span>');
       if(p.pro.mixed) bits.push('<span class="pro p-mixed">'+p.pro.mixed+' mixed</span>');
-      body+='<div style="margin:6px 0 0;display:flex;gap:4px;flex-wrap:wrap">'+bits.join('')+'</div>';
+      body+='<div style="margin:6px 0 0;display:flex;gap:4px 16px;flex-wrap:wrap">'+bits.join('')+'</div>';
     }
     var items=p.items||[];
     if(flt) items=items.filter(function(i){return !i.pro||i.pro[flt]>0});
@@ -56,10 +56,22 @@ MAP_JS = r"""
     body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps</a></div>';
     return body; };
     m.on('click',function(){ chosen=m; show() });
-    var dot=m.getElement(); dot.setAttribute('aria-label',p.n+(p.z?', '+p.z:''));
     group.push(m);
   });
   map.fitBounds(L.featureGroup(group).getBounds().pad(0.18)); hold(true);
+  // pins closer than a fingertip step aside; a thin line leads to the true point
+  var leads=L.layerGroup().addTo(map);
+  function spread(){
+    var q=markers.map(function(m){m.__at=m.__at||m.getLatLng();return map.latLngToLayerPoint(m.__at)}), o=q.map(function(p){return p.clone()});
+    for(var k=0;k<40;k++) for(var i=0;i<q.length;i++) for(var j=0;j<i;j++){
+      var d=q[i].subtract(q[j]), l=Math.max(.01,Math.hypot(d.x,d.y)); if(l>=30) continue;
+      var u=l<1?L.point(1,0):d.divideBy(l), s=(30-l)/2; q[i]=q[i].add(u.multiplyBy(s)); q[j]=q[j].subtract(u.multiplyBy(s));
+    }
+    leads.clearLayers();
+    markers.forEach(function(m,i){ var to=map.layerPointToLatLng(q[i]); m.setLatLng(to);
+      if(q[i].distanceTo(o[i])>5&&map.hasLayer(m)){ L.polyline([m.__at,to],{color:'#0C1F2A',weight:2,interactive:false}).addTo(leads); L.circleMarker(m.__at,{radius:3,color:'#0C1F2A',fillOpacity:1,weight:1,interactive:false}).addTo(leads) } });
+  }
+  spread(); show(); map.on('zoomend',spread);
   map.on('baselayerchange',function(e){hold(e.name!=='Streets')});
 
   // trad / sport filtering on the map
@@ -79,7 +91,7 @@ MAP_JS = r"""
           if(d) d.style.background = filter ? (PCOL[filter]||m.__zc) : m.__zc;
         }
       });
-      show();
+      show(); spread();
     });
   });
   map.once('focus',function(){map.scrollWheelZoom.enable()});
