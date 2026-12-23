@@ -51,3 +51,10 @@ Red and blue come from the guidebook's own drawings. The word always stands besi
 
 ## References
 [Montfort](https://refero.design/styles/d419cb47-8ef7-44e7-8e18-0dfc60370380) terrain as atmosphere. [komoot](https://refero.design/styles/f946f035-2a1d-44a2-92ef-ad1aefb0a07a) plain outdoor facts. [Felt](https://refero.design/styles/ea1af29d-301c-4654-8da2-b224d9036f4d) the map is the page. [Google Maps](https://mobbin.com/screens/3928293a-7f80-41d6-ae01-a41ddafd261e) place panel. [SeatGeek](https://mobbin.com/screens/e4d85167-1e55-4db5-8e04-3333d582bf9d) list tied to a map.
+
+## Light by the hour
+
+The sun's place is computed (`sunAt`), the colours are set by its height in `setSun`: pale blue-grey at dawn, white at noon, gold from about 17:30 in June, red on the ridges, then the blue hour.
+The camera follows the hour (`poseAt`): towards the sun over the sea at dawn and at sunset, with the sun behind it while the rock glows. It arrives over the sea in 2.6 s; the pointer moves it a little.
+Without 3D the hour picks one of five stills (`home-dawn`, `home-noon`, `home`, `home-dusk`, `home-blue`). Bake them again after any change to the light.
+The dark veil covers the text side and the control band only.

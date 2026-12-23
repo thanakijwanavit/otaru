@@ -205,7 +205,7 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
   const flight = dt => {
     now = now && dt ? now.map((q, i) => q + (pose[i] - q) * (1 - Math.exp(-dt * 1.7))) : [...pose]
     hand.x += (hand.tx - hand.x) * Math.min(1, dt * 5); hand.y += (hand.ty - hand.y) * Math.min(1, dt * 5)
-    const far = (1 - arrive) ** 3, a = (now[3] + hand.x * 2.6 - far * 16) * Math.PI / 180, b = (now[4] - hand.y * 1.2 + far * 1.5) * Math.PI / 180
+    const far = (.5 + .5 * Math.cos(Math.PI * arrive)) ** 1.5, a = (now[3] + hand.x * 2.6 - far * 16) * Math.PI / 180, b = (now[4] - hand.y * 1.2 + far * 1.5) * Math.PI / 180
     const fx = Math.sin(a), fz = -Math.cos(a), side = Math.sin(clock * .11) * 42 + hand.x * 46, dist = -(view.portrait ? 270 : 0) - far * 1150
     const p = new Vector3(now[0] - fz * side + fx * dist, now[1] + (view.portrait ? 40 : 0) + Math.sin(clock * .083) * 7 - hand.y * 12, now[2] + fx * side + fz * dist)
     if (far) p.y += (46 - p.y) * far
