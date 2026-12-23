@@ -32,7 +32,7 @@ let taken = []
 function measure() {
   const o = hero.getBoundingClientRect(), box = (r, m = 10) => [r.left - o.left - m, r.top - o.top - m, r.right - o.left + m, r.bottom - o.top + m]
   const lines = e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()] }
-  taken = document.body.classList.contains('exploring') ? (phone() ? [[0, 0, hero.clientWidth, 64], [hero.clientWidth - 64, 0, hero.clientWidth, 116]] : [[0, 0, 64, 66]]) : [...document.querySelectorAll('.say h1,.say p')].flatMap(lines).concat($('.choose').getBoundingClientRect()).map(r => box(r))
+  taken = document.body.classList.contains('exploring') ? (phone() ? [[0, 0, hero.clientWidth, 64], [hero.clientWidth - 64, 0, hero.clientWidth, 116]] : []) : [...document.querySelectorAll('.say h1,.say p')].flatMap(lines).concat($('.choose').getBoundingClientRect()).map(r => box(r))
   for (const p of pins) p.wide = p.el.firstChild.offsetWidth, p.tall = p.el.firstChild.offsetHeight, p.stem ??= parseFloat(p.el.style.getPropertyValue('--stem'))
 }
 const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
@@ -62,12 +62,13 @@ function draw() {
 }
 
 /* ---- sun ---- */
-function day() { const a = guide.day[month.value - 1]; hour.min = a[0]; hour.max = a[1]; $('.sunbar').style.setProperty('--dawn', a[0]) }
+function day() { const a = guide.day[month.value - 1]; hour.min = a[0] - .5; hour.max = a[1] + .75 // from first light to the blue hour
+   $('.sunbar').style.setProperty('--dawn', a[0]) }
 const lit = m => { const s = guide.sun[m]; return s ? +(s.months[month.value - 1][Math.round(hour.value * 4)] || 0) || 0 : null }
-const litText = m => { const v = lit(m); return v === null ? '' : `<small class="sunny${v < 4 ? ' no' : ''}">${v >= 7 ? 'In the sun' : v >= 4 ? 'Partly in the sun' : v >= 1 ? 'Mostly in shade' : 'In shade'} at ${hhmm(+hour.value)}</small>` }
+const litText = m => { const v = lit(m), [a, b] = guide.day[month.value - 1]; if (v !== null && (+hour.value < a || +hour.value > b)) return `<small class="sunny no">${+hour.value < a ? 'Before sunrise' : 'After sunset'}</small>`; return v === null ? '' : `<small class="sunny${v < 4 ? ' no' : ''}">${v >= 7 ? 'In the sun' : v >= 4 ? 'Partly in the sun' : v >= 1 ? 'Mostly in shade' : 'In shade'} at ${hhmm(+hour.value)}</small>` }
 function sun() {
   clock.textContent = hhmm(+hour.value); hour.setAttribute('aria-valuetext', clock.textContent)
-  coast?.setSun(+month.value, +hour.value)
+  if (coast) coast.setSun(+month.value, +hour.value); else if (!open()) picture('home')
   document.querySelectorAll('[data-sun]').forEach(e => { e.innerHTML = litText(e.dataset.sun) })
 }
 function chart() {
@@ -84,8 +85,10 @@ day(); hour.value = 17.5; sun(); chart()
 /* ---- list of walls ---- */
 const X = '<svg class="ic"><use href="#i-x"/></svg>'
 function head(name, ja, up) { title.innerHTML = name + (ja ? `<span class="ja" lang="ja">${ja}</span>` : ''); back.hidden = !up; back.onclick = up; body.scrollTop = 0 }
-const open = () => document.body.classList.contains('exploring')
-function picture(name) { shot = name; if (!coast) { const s = $('.coast picture source'), i = $('.coast picture img'); s.srcset = `coast/${name}${open() ? '' : '-tall'}.webp`; i.srcset = ''; i.src = `coast/${name}.webp` } }
+function open() { return document.body.classList.contains('exploring') }
+// without 3D the hour picks one of five pictures of the same coast
+function light() { const [a, b] = guide.day[month.value - 1], h = +hour.value; return h < a + 1.75 ? '-dawn' : h > b + .3 ? '-blue' : h > b - .6 ? '-dusk' : h < b - 3.5 ? '-noon' : '' }
+function picture(name) { if (name === 'home' && !open()) name += light(); if (name === shot && name !== 'home') return; shot = name; if (!coast) { const s = $('.coast picture source'), i = $('.coast picture img'); s.srcset = `coast/${name}${open() ? '' : '-tall'}.webp`; i.srcset = ''; i.src = `coast/${name}.webp` } }
 function explore() {
   if (!document.body.classList.contains('exploring')) { document.body.classList.add('exploring'); coast?.explore(true); coast?.pause(false); history.pushState({ wall: 1 }, '') }
   phone() ? coast?.offset(0, .19) : coast?.offset(.16, 0); measure()
@@ -129,6 +132,7 @@ if (!calm && can()) {
     coast.begin(); requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('live')))
     new IntersectionObserver(([e]) => coast?.pause(!e.isIntersecting)).observe(hero)
     document.addEventListener('visibilitychange', () => coast?.pause(document.hidden || hero.getBoundingClientRect().bottom < 0))
+    if (!phone()) hero.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') coast?.hand(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1) })
     let grab = null
     canvas.addEventListener('pointerdown', e => { grab = [e.clientX, e.clientY] })
     canvas.addEventListener('pointerup', e => { if (grab && !document.body.classList.contains('exploring') && Math.hypot(e.clientX - grab[0], e.clientY - grab[1]) > 40 && !phone()) allZones(); grab = null })

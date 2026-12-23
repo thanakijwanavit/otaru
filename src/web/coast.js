@@ -2,7 +2,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute, Mesh, MeshStandardMaterial, ShaderMaterial, PlaneGeometry,
   SphereGeometry, DirectionalLight, HemisphereLight, Vector3, Color, Texture, DataTexture, RedFormat, UnsignedByteType, LinearFilter,
-  LinearMipmapLinearFilter, SRGBColorSpace, ACESFilmicToneMapping, PCFShadowMap, CatmullRomCurve3, BackSide, Vector4
+  LinearMipmapLinearFilter, SRGBColorSpace, NeutralToneMapping, PCFShadowMap, BackSide, Vector4
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
@@ -59,7 +59,9 @@ const NOISE = `
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return noise(p)*.5+noise(p*2.1+7.)*.27+noise(p*4.3+3.)*.15+noise(p*8.7)*.08;}`
-const HAZE = `vec3 haze(vec3 col,vec3 at,vec3 eye){vec3 v=at-eye;float d=length(v);float k=1.-exp(-pow(d/uFar,1.35));float s=pow(max(dot(v/d,uSun),0.),6.);return mix(col,uFog+uGlow*s*.55,clamp(k,0.,1.));}`
+const SKY = `uniform float uLow;vec3 skyAt(vec3 d){float y=max(d.y,0.);float k=max(dot(d,uSun),0.);float az=dot(normalize(d.xz+1e-5),normalize(uSun.xz+1e-5))*.5+.5;
+  vec3 c=mix(uFog,uTop,1.-exp(-y*4.6));c=mix(c,uGlow,clamp(pow(az,3.)*exp(-y*4.2)*.86,0.,1.)*uLow);return c+uGlow*(pow(k,14.)*.16+pow(k,120.)*.42);}`
+const HAZE = `vec3 haze(vec3 col,vec3 at,vec3 eye){vec3 v=at-eye;float d=length(v);v/=d;float k=1.-exp(-pow(d/uFar,1.3));return mix(col,skyAt(normalize(vec3(v.x,.015,v.z))),clamp(k,0.,1.));}`
 
 export async function start(canvas, { base = 'coast/', small = false, places = [], still = false } = {}) {
   const meta = await (await fetch(base + 'coast.json')).json(), tag = small ? '-s' : ''
@@ -69,9 +71,9 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
   const F = TILE * 8, fbox = [(meta.far.x - X0 / 8) * F, (meta.far.y - Y0 / 8) * F, meta.far.w * F, meta.far.h * F]
 
   const gl = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: still })
-  gl.toneMapping = ACESFilmicToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.shadowMap.autoUpdate = false
+  gl.toneMapping = NeutralToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.shadowMap.autoUpdate = false
   const scene = new Scene(), cam = new PerspectiveCamera(38, 1, 4, 14000)
-  const u = { uSun: { value: new Vector3() }, uFog: { value: new Color() }, uGlow: { value: new Color() }, uTop: { value: new Color() }, uSunCol: { value: new Color() }, uFar: { value: 5200 }, uTime: { value: 0 }, uDay: { value: 1 } }
+  const u = { uSun: { value: new Vector3() }, uFog: { value: new Color() }, uGlow: { value: new Color() }, uTop: { value: new Color() }, uSunCol: { value: new Color() }, uFar: { value: 5200 }, uTime: { value: 0 }, uDay: { value: 1 }, uLow: { value: 0 } }
   const tex = i => { const t = new Texture(i); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.needsUpdate = true; return t }
   const map = tex(photo)
 
@@ -80,10 +82,10 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
     mat.onBeforeCompile = s => {
       Object.assign(s.uniforms, u)
       s.vertexShader = 'varying vec3 vAt;varying vec3 vUp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt=position;vUp=normal;')
-      s.fragmentShader = `varying vec3 vAt;varying vec3 vUp;uniform vec3 uSun,uFog,uGlow;uniform float uFar;${NOISE}${HAZE}\n` + s.fragmentShader
+      s.fragmentShader = `varying vec3 vAt;varying vec3 vUp;uniform vec3 uSun,uFog,uGlow,uTop;uniform float uFar;${NOISE}${SKY}${HAZE}\n` + s.fragmentShader
         .replace('#include <map_fragment>', `#include <map_fragment>
           vec3 pc=diffuseColor.rgb;float lum=dot(pc,vec3(.3,.59,.11));
-          pc=mix(vec3(lum),pc,.82)*1.05;
+          pc=mix(vec3(lum),pc,1.02)*1.02;
           ${near ? `vec3 n0=normalize(vUp);float steep=smoothstep(.70,.46,n0.y);
           vec2 q=abs(n0.x)>abs(n0.z)?vAt.zy:vAt.xy;
           float big=fbm(q*.045),fine=fbm(q*vec2(.42,.34)+big*3.),crack=fbm(vec2(q.x*.62+big*5.,q.y*.24+fine*1.5));
@@ -118,20 +120,26 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
   const sea = new Mesh(new PlaneGeometry(26000, 26000).rotateX(-Math.PI / 2), new ShaderMaterial({
     uniforms: { ...u, uShore: { value: shore }, uPhoto: { value: map }, uBox: { value: new Vector4(...box) } },
     vertexShader: 'varying vec3 vAt;void main(){vAt=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vAt,1.);}',
-    fragmentShader: `varying vec3 vAt;uniform vec3 uSun,uFog,uGlow,uTop,uSunCol;uniform float uFar,uTime,uDay;uniform sampler2D uShore,uPhoto;uniform vec4 uBox;${NOISE}${HAZE}
-      float wave(vec2 p){return fbm(p*.018+vec2(uTime*.05,uTime*.03))*2.4+fbm(p*.09+vec2(-uTime*.12,uTime*.16))*.7+fbm(p*.33+vec2(uTime*.3,-uTime*.2))*.16;}
-      void main(){vec3 v=cameraPosition-vAt;float d=length(v);v/=d;float e=.8+d*.0016;vec2 p=vAt.xz;float w=wave(p);
-      float calm=1./(1.+d*.0011);vec3 n=normalize(vec3((w-wave(p+vec2(e,0.)))*calm*.9,e,(w-wave(p+vec2(0.,e)))*calm*.9));
-      float fr=.02+.98*pow(1.-max(dot(n,v),0.),5.);vec3 r=reflect(-v,n);
-      vec3 sky=mix(uFog,uTop,pow(clamp(r.y,0.,1.),.55));
+    fragmentShader: `varying vec3 vAt;uniform vec3 uSun,uFog,uGlow,uTop,uSunCol;uniform float uFar,uTime,uDay;uniform sampler2D uShore,uPhoto;uniform vec4 uBox;${NOISE}${SKY}${HAZE}
+      float wave(vec2 p){float b=fbm(p*.006+uTime*.01)*6.;
+        return sin(dot(p,vec2(.031,.052))+uTime*.75+b)*.85+sin(dot(p,vec2(-.022,.083))+uTime*1.05+b*1.6)*.42+fbm(p*.05+vec2(-uTime*.10,uTime*.14))*1.5+fbm(p*.21+vec2(uTime*.3,-uTime*.22))*.42;}
+      void main(){vec3 v=cameraPosition-vAt;float d=length(v);v/=d;float e=.7+d*.0014;vec2 p=vAt.xz;float w=wave(p);
+      float calm=1./(1.+d*.0009);vec3 n=normalize(vec3((w-wave(p+vec2(e,0.)))*calm*.62,e,(w-wave(p+vec2(0.,e)))*calm*.62));
+      float fr=.02+.98*pow(1.-max(dot(n,v),0.),5.);vec3 r=reflect(-v,n);r.y=abs(r.y)+.06;
       vec2 uv=(p-uBox.xy)/uBox.zw;float inb=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
       float s=texture2D(uShore,uv).r*inb;vec3 bed=texture2D(uPhoto,vec2(uv.x,1.-uv.y)).rgb;
-      vec3 deep=mix(vec3(.004,.016,.022),vec3(.006,.036,.050),uDay);
-      vec3 col=mix(deep,bed*vec3(.42,.72,.74)*(.12+.75*uDay),smoothstep(.05,.62,s)*.85);
-      col=mix(col,sky,fr*.8);
-      float glint=pow(max(dot(normalize(v+uSun),n),0.),mix(420.,90.,clamp(d/3500.,0.,1.)));col+=uSunCol*glint*2.2*smoothstep(-.02,.06,uSun.y);
-      float f=smoothstep(.40,.50,s+(fbm(p*.13+uTime*.12)-.5)*.30+sin(uTime*.6+p.x*.02)*.02)*smoothstep(.40,.62,fbm(p*.42-uTime*.1));
-      col=mix(col,vec3(.62,.68,.70)*(.10+.9*uDay),f*.6);
+      vec3 lit=mix(uTop*.6+.02,vec3(1.),uDay);
+      vec3 col=mix(vec3(.004,.040,.066),vec3(.010,.105,.135),clamp(w*.18+.4,0.,1.))*(.18+.95*uDay)*lit;
+      col=mix(col,(bed*vec3(.5,.95,.95)+vec3(.0,.05,.055))*(.10+.85*uDay)*lit,smoothstep(.08,.60,s)*.85);
+      col=mix(col,skyAt(normalize(r)),clamp(fr*.92,0.,.86));
+      vec3 hv=normalize(v+uSun);float nh=max(dot(n,hv),0.),far=clamp(d/3000.,0.,1.);
+      float spark=smoothstep(.50,.86,noise(p*mix(1.1,.12,far)+vec2(uTime*1.3,-uTime*.9)))*2.2;
+      float path=pow(nh,mix(260.,110.,far))*mix(.35+spark,1.25,far*far)+pow(nh,26.)*.07;
+      col+=uSunCol*path*2.4*smoothstep(-.025,.03,uSun.y);
+      float run=s*30.-uTime*.85+fbm(p*.035+uTime*.03)*7.,roll=pow(sin(run)*.5+.5,5.)*smoothstep(.17,.42,s)*smoothstep(.30,.58,fbm(p*.11+vec2(uTime*.10,0.)));
+      float edge=smoothstep(.41,.50,s+(fbm(p*.13+uTime*.10)-.5)*.26+sin(uTime*.7+p.x*.03)*.025),lace=smoothstep(.36,.60,fbm(p*.46-uTime*.12));
+      vec3 white=(uSunCol*.55*smoothstep(-.03,.2,uSun.y)+uFog*.55+.04);
+      col=mix(col,white,clamp(roll*.75+edge*.85,0.,1.)*lace);
       gl_FragColor=vec4(haze(col,vAt,cameraPosition),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -139,17 +147,22 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
   })); sea.position.y = .5; scene.add(sea)
 
   const sky = new Mesh(new SphereGeometry(12000, 48, 24), new ShaderMaterial({
-    side: BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 vD;uniform vec3 uSun,uFog,uGlow,uTop,uSunCol;uniform float uTime,uDay;${NOISE}
-      void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec3 c=mix(uFog,uTop,pow(clamp(y*1.7,0.,1.),.6));float k=max(dot(d,uSun),0.);
-      c+=uGlow*(pow(k,6.)*.55+pow(k,60.)*.6)+uSunCol*smoothstep(.99985,.99994,k)*6.*step(0.,uSun.y);
-      vec2 p=d.xz/(d.y+.12);float cl=smoothstep(.48,.86,fbm(p*vec2(.8,2.2)+uTime*.004))*smoothstep(.02,.2,d.y);
-      c=mix(c,mix(uFog*1.1,uSunCol*.42+uGlow*.5,pow(k,3.)*.6+.12),cl*.42);
+    side: BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
+    fragmentShader: `varying vec3 vD;uniform vec3 uSun,uFog,uGlow,uTop,uSunCol;uniform float uTime,uDay;${NOISE}${SKY}
+      float veil(vec2 p){p+=vec2(uTime*.006,uTime*.002);vec2 q=vec2(fbm(p*.7),fbm(p*.7+5.2));return fbm(p*vec2(.55,1.9)+q*2.4)*.72+fbm(p*vec2(2.3,6.)+q*5.)*.28;}
+      void main(){vec3 d=normalize(vD);vec3 c=skyAt(d);float k=max(dot(d,uSun),0.);
+      c+=uSunCol*(smoothstep(.99978,.99990,k)*5.+pow(k,900.)*.9)*smoothstep(-.03,.0,uSun.y);
+      vec2 p=d.xz/(max(d.y,0.)+.13);float a=veil(p),b=veil(p+normalize(uSun.xz+1e-5)*.22);
+      float cl=smoothstep(.45,.74,a)*smoothstep(.012,.13,d.y);
+      float low=1.-smoothstep(.05,.40,uSun.y),edge=clamp(.5+(a-b)*4.5,0.,1.);
+      vec3 shade=mix(uFog,uTop,.38)*mix(1.04,.80,low),bright=mix(vec3(1.),uGlow*1.02+.03,low)*mix(.98,.95,low)*smoothstep(-.14,.03,uSun.y);
+      vec3 cc=mix(shade,mix(max(bright,shade),bright,low),edge*mix(.85,.45+.55*pow(k*.5+.5,2.),low));
+      c=mix(c,cc,cl*.80);
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`
-  })); scene.add(sky)
+  })); sky.frustumCulled = false; scene.add(sky)
 
   const light = new DirectionalLight(0xffffff, 3), amb = new HemisphereLight(0xffffff, 0x223322, 1)
   light.castShadow = true; light.shadow.mapSize.set(small ? 2048 : 4096, small ? 2048 : 4096); light.shadow.bias = -.0004; light.shadow.normalBias = 2.2
@@ -157,12 +170,16 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
 
   const lerp = (stops, x) => { let i = 0; while (i < stops.length - 2 && x > stops[i + 1][0]) i++; const [a, ca] = stops[i], [b, cb] = stops[i + 1]; return new Color(ca).lerp(new Color(cb), Math.min(1, Math.max(0, (x - a) / (b - a)))) }
   function setSun(month, hour) {
-    const s = sunAt(month, hour), deg = s.alt * 180 / Math.PI, up = Math.max(0, Math.min(1, (deg + 4) / 16))
-    u.uSun.value.copy(s.dir); u.uDay.value = Math.max(.05, Math.min(1, (deg + 5) / 24))
-    u.uTop.value.copy(lerp([[-8, '#050f1a'], [0, '#132539'], [12, '#1d4262'], [30, '#2c6590'], [50, '#2d6da6']], deg)); u.uFog.value.copy(lerp([[-8, '#0c1c2a'], [-1, '#565b70'], [6, '#8f8a96'], [16, '#a3a2a6'], [26, '#aebdc4'], [50, '#a9c4d3']], deg))
-    u.uGlow.value.copy(lerp([[-8, '#000000'], [-1, '#c0522e'], [6, '#ff9a4d'], [20, '#c9a070'], [50, '#5a5a50']], deg)); u.uSunCol.value.copy(lerp([[-2, '#ff5a24'], [5, '#ff9c52'], [18, '#ffd7a4'], [45, '#fff3e0']], deg))
-    light.color.copy(u.uSunCol.value); light.intensity = deg < -1 ? 0 : 1.2 + 4.2 * Math.min(1, (deg + 1) / 14)
-    amb.color.copy(u.uTop.value).lerp(new Color('#cfdde4'), .45); amb.groundColor.set('#26302a'); amb.intensity = .25 + 1.35 * up
+    const s = sunAt(month, hour), deg = s.alt * 180 / Math.PI, am = s.az > 0, num = (stops, x) => { let i = 0; while (i < stops.length - 2 && x > stops[i + 1][0]) i++; const [a, p] = stops[i], [b, q] = stops[i + 1]; return p + (q - p) * Math.min(1, Math.max(0, (x - a) / (b - a))) }
+    const cold = am ? 1 - Math.min(1, Math.max(0, (deg - 8) / 22)) : 0 // a morning is paler and bluer than an evening
+    u.uSun.value.copy(s.dir); u.uDay.value = num([[-9, .03], [-2, .12], [3, .34], [12, .72], [30, 1]], deg); u.uLow.value = num([[-9, 0], [-5, .16], [-1, 1], [12, .62], [26, 0]], deg) * (am ? .72 : 1); u.uFar.value = num([[-6, 3000], [4, 3300], [16, 4800], [40, 7000]], deg)
+    u.uTop.value.copy(lerp([[-9, '#071a3a'], [-4, '#0f3a78'], [0, '#2f5f9c'], [6, '#3f78b6'], [16, '#3f82c6'], [35, '#2a75c6'], [60, '#1f6cc2']], deg))
+    u.uFog.value.copy(lerp([[-9, '#17355c'], [-4, '#477fb4'], [0, '#93a0ba'], [5, '#c4b3ac'], [12, '#d3c6b6'], [22, '#cbd8df'], [50, '#c3dcea']], deg)).lerp(new Color('#9db1c6'), cold * .85 * num([[-6, 0], [2, 1]], deg))
+    u.uGlow.value.copy(lerp([[-9, '#2a3350'], [-4, '#d98a5c'], [0, '#ff7a2c'], [6, '#ffa04e'], [13, '#f2b06c'], [24, '#6b5a42'], [50, '#2c2c2c']], deg)).lerp(new Color('#f3c9a2'), cold * .75 * num([[-6, 0], [2, 1]], deg))
+    u.uSunCol.value.copy(lerp([[-2, '#ff3512'], [2, '#ff5a22'], [6, '#ff8038'], [12, '#ffa558'], [20, '#ffcb8c'], [35, '#fff0da'], [60, '#ffffff']], deg)).lerp(new Color('#ffe2c8'), cold * .7)
+    light.color.copy(u.uSunCol.value); light.intensity = num([[-1.2, 0], [.5, 3.2], [5, 6.4], [14, 7.4], [30, 6.4], [60, 5.6]], deg)
+    amb.color.copy(lerp([[-9, '#3a55a0'], [0, '#7f93d0'], [12, '#8fb0e6'], [40, '#dcebf6']], deg)); amb.groundColor.set(deg > 20 ? '#4a4a3a' : '#2c2f3c'); amb.intensity = num([[-9, .42], [-3, .7], [2, .85], [14, .95], [35, 1.45], [60, 1.7]], deg)
+    pose = poseAt(s, deg, am)
     light.target.position.set(0, 120, 60); light.position.copy(light.target.position).addScaledVector(s.dir.y < .02 ? new Vector3(s.dir.x, .02, s.dir.z).normalize() : s.dir, 2600)
     gl.shadowMap.needsUpdate = true; dirty = 3
     return s
@@ -173,12 +190,27 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
   const world = (lat, lng, lift = 6) => { const x = (tileX(lng) - X0) * TILE, z = (tileY(lat) - Y0) * TILE; let y = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) y = Math.max(y, ground2(x + i * 4, z + j * 4)); return new Vector3(x, y + lift, z) }
   const spots = new Map(places.map(p => [p.id, world(p.lat, p.lng, p.lift)]))
 
-  const eye = new CatmullRomCurve3([[-1500, 250, -760], [-1050, 190, -800], [-620, 225, -860], [-150, 165, -900], [260, 215, -860], [640, 180, -800]].map(p => new Vector3(...p)))
-  const aim = new CatmullRomCurve3([[-560, 120, -60], [-330, 118, -60], [-60, 122, -60], [330, 116, -40], [560, 118, -40], [900, 105, -60]].map(p => new Vector3(...p)))
+  // the camera follows the hour: towards the sun over the sea at dawn and at sunset, with the sun behind it while the rock glows
+  const DAWN = [-1250, 105, -500, 92, -2.2], NOON = [-760, 270, -1080, 152, -8], GOLD = [-1270, 235, -790, 131, -4.4], DUSK = [640, 105, -600, 270, -1.2]
+  const soft = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }, mix = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k), hold = (x, a, b) => Math.min(b, Math.max(a, x))
+  function poseAt(s, deg, am) {
+    const az = (s.az * 180 / Math.PI + 360) % 360
+    if (am) return mix([...DAWN.slice(0, 3), hold(az + 26, 85, 108), DAWN[4]], NOON, soft(8, 30, deg))
+    return mix(mix(GOLD, NOON, soft(26, 44, deg)), [...DUSK.slice(0, 3), view.portrait ? az - 5 : hold(az - 22, 252, 281), DUSK[4]], 1 - soft(1.5, 6, deg))
+  }
+  let pose = GOLD, now = null, arrive = 0; const hand = { x: 0, y: 0, tx: 0, ty: 0 }
   const view = { portrait: false, w: 1, h: 1, shift: 0 }
   const ctl = new OrbitControls(cam, canvas); Object.assign(ctl, { enabled: false, enableDamping: true, dampingFactor: .07, minDistance: 110, maxDistance: 1500, maxPolarAngle: 1.5, minPolarAngle: .5, zoomSpeed: .7, rotateSpeed: .55, screenSpacePanning: false })
-  let mode = 'flight', t0 = 0, clock = 0, fly = null, dirty = 3, last = 0, run = true
-  const flight = s => { const k = .5 - .5 * Math.cos((s / 95 + .235) * Math.PI * 2), p = eye.getPoint(k), a = aim.getPoint(k); if (view.portrait) { p.z -= 260; p.y += 40; a.y -= 25 } return [p, a] }
+  let mode = 'flight', clock = 0, fly = null, dirty = 3, last = 0, run = true
+  const flight = dt => {
+    now = now && dt ? now.map((q, i) => q + (pose[i] - q) * (1 - Math.exp(-dt * 1.7))) : [...pose]
+    hand.x += (hand.tx - hand.x) * Math.min(1, dt * 5); hand.y += (hand.ty - hand.y) * Math.min(1, dt * 5)
+    const far = (1 - arrive) ** 3, a = (now[3] + hand.x * 2.6 - far * 16) * Math.PI / 180, b = (now[4] - hand.y * 1.2 + far * 1.5) * Math.PI / 180
+    const fx = Math.sin(a), fz = -Math.cos(a), side = Math.sin(clock * .11) * 42 + hand.x * 46, dist = -(view.portrait ? 270 : 0) - far * 1150
+    const p = new Vector3(now[0] - fz * side + fx * dist, now[1] + (view.portrait ? 40 : 0) + Math.sin(clock * .083) * 7 - hand.y * 12, now[2] + fx * side + fz * dist)
+    if (far) p.y += (46 - p.y) * far
+    return [p, new Vector3(p.x + fx * 1000 * Math.cos(b), p.y + Math.sin(b) * 1000, p.z + fz * 1000 * Math.cos(b))]
+  }
   function aimAt(p, a, sec = 2.6) {
     if (!sec) { cam.position.copy(p); ctl.target.copy(a); cam.lookAt(a); dirty = 3; return }
     fly = { p0: cam.position.clone(), a0: ctl.target.clone(), p, a, t: 0, sec, hop: Math.min(160, cam.position.distanceTo(p) * .12) }
@@ -213,7 +245,7 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
       fly.t = Math.min(1, fly.t + dt / fly.sec); const e = fly.t < .5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2
       cam.position.lerpVectors(fly.p0, fly.p, e); cam.position.y += Math.sin(e * Math.PI) * fly.hop; ctl.target.lerpVectors(fly.a0, fly.a, e); cam.lookAt(ctl.target)
       if (fly.t >= 1) fly = null
-    } else if (mode === 'flight') { t0 += dt; const [p, a] = flight(t0); cam.position.copy(p); ctl.target.copy(a); cam.lookAt(a) }
+    } else if (mode === 'flight') { arrive = Math.min(1, arrive + dt / 2.6); const [p, a] = flight(dt); cam.position.copy(p); ctl.target.copy(a); cam.lookAt(a) }
     else if (ctl.enabled) { ctl.update(); cam.position.y = Math.max(cam.position.y, ground2(cam.position.x, cam.position.z) + 14, 8) }
     gl.render(scene, cam); paint()
   }
@@ -221,9 +253,10 @@ export async function start(canvas, { base = 'coast/', small = false, places = [
   return {
     setSun, go, look, project, offset, sunAt, size,
     onpaint: f => { paint = f },
-    explore(on) { ctl.enabled = on; if (on) mode = 'explore'; else { const [p, a] = flight(t0); aimAt(p, a, 2.2); mode = 'flight' } },
+    explore(on) { ctl.enabled = on; if (on) mode = 'explore'; else { arrive = 1; now = null; const [p, a] = flight(0); aimAt(p, a, 2.2); mode = 'flight' } },
     pause(off) { if (off) run = false; else if (!run) { run = true; last = 0; requestAnimationFrame(frame) } },
+    hand(x, y) { hand.tx = x; hand.ty = y },
     begin() { requestAnimationFrame(frame) },
-    draw(time = 20) { u.uTime.value = time; if (mode === 'flight' && !fly) { const [p, a] = flight(t0); cam.position.copy(p); ctl.target.copy(a); cam.lookAt(a) } gl.shadowMap.needsUpdate = true; gl.render(scene, cam) }
+    draw(time = 20) { u.uTime.value = time; if (mode === 'flight') { fly = null; arrive = 1; clock = 0; const [p, a] = flight(0); cam.position.copy(p); ctl.target.copy(a); cam.lookAt(a) } gl.shadowMap.needsUpdate = true; gl.render(scene, cam) }
   }
 }

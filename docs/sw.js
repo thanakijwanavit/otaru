@@ -1,7 +1,7 @@
 /* Akaiwa guide service worker.
    Precaches the guide itself so it works with no signal at the crag.
    Full-resolution scans (img/full/*) are cached on demand instead. */
-const VERSION = 'akaiwa-edce384244';
+const VERSION = 'akaiwa-751d4c6973';
 const CORE = [
 "access.html",
 "app.js",
@@ -11,6 +11,14 @@ const CORE = [
 "coast/coast.json",
 "coast/far-height.webp",
 "coast/far-photo.webp",
+"coast/home-blue-tall.webp",
+"coast/home-blue.webp",
+"coast/home-dawn-tall.webp",
+"coast/home-dawn.webp",
+"coast/home-dusk-tall.webp",
+"coast/home-dusk.webp",
+"coast/home-noon-tall.webp",
+"coast/home-noon.webp",
 "coast/home-tall.webp",
 "coast/home.webp",
 "coast/koganto-tall.webp",
