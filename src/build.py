@@ -342,11 +342,17 @@ FILTER_JS = r"""
 
 def esc(s): return s
 
+# The guide moved to otaru-climbing.tenxor.sh on 23 Dec 2026; the old github.io address forwards there.
+# Not for a reader who has the offline copy or the home-screen app: with no signal at the crag a forward opens nothing.
+MOVED = r'''<script>if (location.hostname.endsWith("github.io") && !navigator.serviceWorker?.controller && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches) location.replace("https://otaru-climbing.tenxor.sh" + (location.pathname.replace(/^\/otaru(?=\/|$)/, "") || "/") + location.search + location.hash)</script>'''
+
+
 def head(title, desc, extra=""):
     pwa_head = pwa.HEAD_TAGS
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
+{MOVED}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">

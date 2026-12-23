@@ -1,6 +1,6 @@
 # Otaru Akaiwa Climbing Guide · 小樽赤岩クライミングガイド
 
-**Website → https://thanakijwanavit.github.io/otaru/**
+**Website → https://otaru-climbing.tenxor.sh/**
 
 English translation and reorganisation of the *Akaiwa Climbing Guidebook* (赤岩クライミングガイドブック, 2014) — Hokkaido's largest climbing area, 194 routes across six zones, four kilometres north of Otaru.
 
@@ -17,7 +17,7 @@ English translation and reorganisation of the *Akaiwa Climbing Guidebook* (赤�
 
 | Path | What |
 |---|---|
-| `docs/` | The website — served by GitHub Pages |
+| `docs/` | The website |
 | `docs/img/` | Page scans (committed input, not generated) |
 | `src/` | Python that builds the site |
 | `tests/` | Browser tests |
@@ -36,6 +36,9 @@ make serve      # preview on localhost:8000
 ```
 
 Route content lives in `src/data.py`. Edit it, run `make site`, commit `docs/`.
+
+Then publish it, on m128: `python3 -B ~/ai/scripts/demo-site/demo_site.py update otaru-climbing docs`. The old
+github.io address still serves `docs/` from `main` and forwards new visitors; readers with the offline copy keep it.
 
 ## Source and rights
 

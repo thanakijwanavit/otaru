@@ -46,7 +46,7 @@ Never hand-edit `guide.json`. Edit `src/data.py` and regenerate.
 
 ## Honestly, use the PWA first
 
-Open https://thanakijwanavit.github.io/otaru/ on the iPhone, then Share →
+Open https://otaru-climbing.tenxor.sh/ on the iPhone, then Share →
 **Add to Home Screen**. You get an icon, no browser chrome, and the full guide
 including every topo diagram cached for offline use — which is what matters at
 Akaiwa, where there is no signal. This native app is only worth building if you
