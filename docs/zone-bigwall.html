@@ -49,6 +49,7 @@
   if(!pts.length)return;
   var filter=null, markers=[];
   var map=L.map(el,{scrollWheelZoom:false,zoomSnap:.5});
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   var gsi='<a href="https://maps.gsi.go.jp/development/ichiran.html">\u56fd\u571f\u5730\u7406\u9662 / GSI Japan</a>';
   // the GSI tiles lie in this site (src/tiles.py), so the map asks no other server and works without signal
   var box=L.latLngBounds([43.2285,140.9760],[43.2435,141.0085]), fine=L.Browser.retina;
