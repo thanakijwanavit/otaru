@@ -2,94 +2,71 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <script>if (location.hostname.endsWith("github.io") && !navigator.serviceWorker?.controller && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches) location.replace("https://otaru-climbing.tenxor.sh" + (location.pathname.replace(/^\/otaru(?=\/|$)/, "") || "/") + location.search + location.hash)</script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Map — Otaru Akaiwa Climbing Guide</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Map, Akaiwa climbing guide</title>
 <meta name="description" content="Interactive map of every crag at Otaru Akaiwa, with directions.">
-<meta property="og:title" content="Map — Otaru Akaiwa Climbing Guide">
+<meta property="og:title" content="Map, Akaiwa climbing guide">
 <meta property="og:description" content="Interactive map of every crag at Otaru Akaiwa, with directions.">
 <meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+<meta property="og:url" content="https://otaru-climbing.tenxor.sh/map.html">
+<meta property="og:image" content="https://otaru-climbing.tenxor.sh/coast/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){var t;try{t=localStorage.getItem("akaiwa-theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")})()</script>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#06272E">
+<meta name="theme-color" content="#071923">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Akaiwa">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
-<link rel="stylesheet" href="vendor/leaflet.css">
-</head><body><header class="mast"><div class="wrap">
-<a class="mark" href="index.html">OTARU <span>赤岩</span></a>
-<nav class="mnav">
-<a href="index.html">Guide</a>
-<a href="routes.html">Routes</a>
-<a href="access.html">Access</a>
-<a href="map.html" aria-current="page">Map</a>
-<a href="history.html" class="opt">History</a>
-<a href="pages.html" class="opt">Scans</a>
-<button class="searchbtn" aria-label="Search the guide"><span>Search</span> <kbd>/</kbd></button>
-</nav></div></header>
-<div id="sr" role="dialog" aria-modal="true" aria-label="Search">
- <div class="sbox">
-  <input type="search" placeholder="Search routes, crags, grades… (English or 日本語)" aria-label="Search query" autocomplete="off">
-  <div class="sres"></div>
-  <div class="shint"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
- </div>
-</div>
-<section>
- <div class="wrap">
-  <div class="shead"><h2>Every location</h2><span class="n">10 pins · tap a pin for routes and directions</span></div>
-  <div class="mapfilter"><span class="lbl">Show crags with</span>
-    <button class="chip p-sport" data-v="sport" aria-pressed="false">Sport routes</button>
-    <button class="chip p-trad"  data-v="trad"  aria-pressed="false">Trad routes</button>
-    <button class="chip p-boulder" data-v="boulder" aria-pressed="false">Boulders</button>
-  </div>
-  <div id="map"></div>
-  <div class="maplegend"><span><i style="background:#5DA33C"></i>Naka-Akaiwa</span><span><i style="background:#2E7FBF"></i>West Wall</span><span><i style="background:#6B6478"></i>Three Rock Towers</span><span><i style="background:#E2872A"></i>Eastern Small Towers</span><span><i style="background:#D33F58"></i>Eastern Towers &amp; Ridges</span><span><i style="background:#8A5A32"></i>East Big Wall</span><span><i class="dash"></i>dashed = approximate</span></div>
-  <p class="mapnote">The guidebook contains only hand-drawn maps and no coordinates. Solid pins are verified crag coordinates; dashed pins mark the nearest confirmed reference point, with the crag description carrying the last hundred metres. Where several crags share one reference point they are grouped into a single pin. Nothing here is invented.</p>
- </div>
-</section>
-<section class="tight">
- <div class="wrap narrow">
-  <div class="shead"><h2>Getting to the pass</h2></div>
-  <p>Everything starts from the <a href="https://maps.google.com/?q=43.235890213595994,140.99169552326202" target="_blank" rel="noopener">Akaiwa Pass parking lot</a>, four kilometres north of central Otaru. From there the Otaru Nature Trail runs east to the small towers, the Big Wall and the ridges, and west to Naka-Akaiwa, the West Wall and the Three Towers.</p>
-  <p><a href="access.html"><strong>Full access notes, approach times and hazards →</strong></a></p>
- </div>
-</section>
-<script src="vendor/leaflet.js"></script>
-<script>window.MAPPTS=[{"lat": 43.235890213595994, "lng": 140.99169552326202, "c": "#16211F", "a": "exact", "park": true, "n": "Akaiwa Pass parking 赤岩峠駐車場", "z": "Start here · crags below are approximated to this point", "items": [{"n": "Kannon-iwa", "u": "zone-koganto.html#kannon", "r": "2 routes", "pro": {"trad": 2, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Tricouni Rock", "u": "zone-koganto.html#tricouni", "r": "5 routes", "pro": {"trad": 3, "sport": 2, "mixed": 0, "toprope": 0, "boulder": 0}}]}, {"lat": 43.236949, "lng": 140.989105, "c": "#5DA33C", "a": "exact", "z": "Naka-Akaiwa", "items": [{"n": "Tobira", "u": "zone-naka.html#tobira", "r": "8 routes", "pro": {"trad": 2, "sport": 6, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Naka-Chimney", "u": "zone-naka.html#naka-chimney", "r": "2 routes", "pro": {"trad": 2, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Naka-Risu", "u": "zone-naka.html#naka-risu", "r": "2 routes", "pro": {"trad": 2, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Double Band", "u": "zone-naka.html#double-band", "r": "3 routes", "pro": {"trad": 3, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Kani-iwa", "u": "zone-naka.html#kani-iwa", "r": "9 routes", "pro": {"trad": 0, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 9}}], "n": "5 crags — Naka-Akaiwa", "pro": {"trad": 9, "sport": 6, "mixed": 0, "toprope": 0, "boulder": 9}}, {"lat": 43.23697879831703, "lng": 140.98844323669013, "c": "#5DA33C", "a": "exact", "z": "Naka-Akaiwa", "items": [{"n": "Oku-Risu", "u": "zone-naka.html#oku-risu", "r": "8 routes", "pro": {"trad": 6, "sport": 1, "mixed": 0, "toprope": 1, "boulder": 0}}, {"n": "Karasu-iwa", "u": "zone-naka.html#karasu-iwa", "r": "3 routes", "pro": {"trad": 0, "sport": 1, "mixed": 0, "toprope": 2, "boulder": 0}}, {"n": "Oku-Chimney", "u": "zone-naka.html#oku-chimney", "r": "11 routes", "pro": {"trad": 7, "sport": 4, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Fireman", "u": "zone-naka.html#fireman", "r": "5 routes", "pro": {"trad": 0, "sport": 3, "mixed": 0, "toprope": 2, "boulder": 0}}], "n": "4 crags — Naka-Akaiwa", "pro": {"trad": 13, "sport": 9, "mixed": 0, "toprope": 5, "boulder": 0}}, {"lat": 43.236867, "lng": 140.985918, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "West Wall main face", "u": "zone-west.html#west-wall", "r": "6 routes", "pro": {"trad": 3, "sport": 3, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Lizard Cave", "u": "zone-west.html#lizard", "r": "6 routes", "pro": {"trad": 1, "sport": 5, "mixed": 0, "toprope": 0, "boulder": 0}}], "n": "2 crags — West Wall", "pro": {"trad": 4, "sport": 8, "mixed": 0, "toprope": 0, "boulder": 0}}, {"lat": 43.23664650847416, "lng": 140.985775656414, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "Nishi-Oku Wall & Red Wall", "u": "zone-west.html#nishi-oku", "r": "18 routes", "pro": {"trad": 5, "sport": 11, "mixed": 1, "toprope": 1, "boulder": 0}}], "n": "Nishi-Oku Wall & Red Wall", "pro": {"trad": 5, "sport": 11, "mixed": 1, "toprope": 1, "boulder": 0}}, {"lat": 43.236629, "lng": 140.985564, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "Crystal Face & Right Wall", "u": "zone-west.html#crystal", "r": "12 routes", "pro": {"trad": 2, "sport": 10, "mixed": 0, "toprope": 0, "boulder": 0}}], "n": "Crystal Face & Right Wall", "pro": {"trad": 2, "sport": 10, "mixed": 0, "toprope": 0, "boulder": 0}}, {"lat": 43.236226, "lng": 140.986755, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "44 Face", "u": "zone-west.html#face44", "r": "12 routes", "pro": {"trad": 0, "sport": 11, "mixed": 1, "toprope": 0, "boulder": 0}}, {"n": "Hakoniwa", "u": "zone-west.html#hakoniwa", "r": "6 routes", "pro": {"trad": 0, "sport": 6, "mixed": 0, "toprope": 0, "boulder": 0}}], "n": "2 crags — West Wall", "pro": {"trad": 0, "sport": 17, "mixed": 1, "toprope": 0, "boulder": 0}}, {"lat": 43.235918, "lng": 140.99522, "c": "#E2872A", "a": "near", "z": "Eastern Small Towers", "items": [{"n": "Yondan Terrace", "u": "zone-koganto.html#yondan", "r": "5 routes", "pro": {"trad": 4, "sport": 0, "mixed": 0, "toprope": 1, "boulder": 0}}, {"n": "Koneko-iwa", "u": "zone-koganto.html#koneko", "r": "1 routes", "pro": {"trad": 1, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Neko-iwa", "u": "zone-koganto.html#neko", "r": "2 routes", "pro": {"trad": 1, "sport": 1, "mixed": 0, "toprope": 0, "boulder": 0}}], "n": "3 crags — Eastern Small Towers", "pro": {"trad": 6, "sport": 1, "mixed": 0, "toprope": 1, "boulder": 0}}, {"lat": 43.236763390485606, "lng": 140.99668380710972, "c": "#E2872A", "a": "near", "z": "Eastern Small Towers", "items": [{"n": "Uma-no-Se", "u": "zone-koganto.html#uma", "r": "4 routes", "pro": {"trad": 4, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Pinnacle Ridge", "u": "zone-koganto.html#pinnacle", "r": "4 routes", "pro": {"trad": 4, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "East Chimney Rock", "u": "zone-koganto.html#east-chimney", "r": "10 routes", "pro": {"trad": 7, "sport": 2, "mixed": 0, "toprope": 1, "boulder": 0}}, {"n": "Nakayama Hang", "u": "zone-koganto.html#nakayama", "r": "2 routes", "pro": {"trad": 0, "sport": 0, "mixed": 0, "toprope": 2, "boulder": 0}}, {"n": "Right face", "u": "zone-bigwall.html#bigwall-right", "r": "8 routes", "pro": {"trad": 8, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Left face", "u": "zone-bigwall.html#bigwall-left", "r": "4 routes", "pro": {"trad": 3, "sport": 1, "mixed": 0, "toprope": 0, "boulder": 0}}], "n": "6 crags — Eastern Small Towers", "pro": {"trad": 26, "sport": 3, "mixed": 0, "toprope": 3, "boulder": 0}}, {"lat": 43.23740919404968, "lng": 140.99974144564766, "c": "#D33F58", "a": "exact", "z": "Eastern Towers & Ridges", "items": [{"n": "Table Ridge", "u": "zone-ridges.html#table", "r": "4 routes", "pro": {"trad": 4, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Ebisu-iwa", "u": "zone-ridges.html#ebisu", "r": "2 routes", "pro": {"trad": 2, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Daikoku-iwa", "u": "zone-ridges.html#daikoku", "r": "4 routes", "pro": {"trad": 3, "sport": 1, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Fudō Ridge", "u": "zone-ridges.html#fudo", "r": "8 routes", "pro": {"trad": 3, "sport": 5, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Minazuki Ridge", "u": "zone-ridges.html#minazuki-ridge", "r": "8 routes", "pro": {"trad": 4, "sport": 4, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Minazuki Face", "u": "zone-ridges.html#minazuki-face", "r": "6 routes", "pro": {"trad": 0, "sport": 6, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Maten Ridge", "u": "zone-ridges.html#maten", "r": "7 routes", "pro": {"trad": 7, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Mado-iwa Ridge", "u": "zone-ridges.html#mado", "r": "7 routes", "pro": {"trad": 7, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Hachi-Honey Ridge", "u": "zone-ridges.html#hachihoney", "r": "3 routes", "pro": {"trad": 3, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Majin-iwa", "u": "zone-ridges.html#majin", "r": "2 routes", "pro": {"trad": 0, "sport": 2, "mixed": 0, "toprope": 0, "boulder": 0}}], "n": "10 crags — Eastern Towers & Ridges", "pro": {"trad": 33, "sport": 18, "mixed": 0, "toprope": 0, "boulder": 0}}];</script>
-<script>
+<link rel="stylesheet" href="vendor/leaflet.css"><script src="appearance/config.js" defer></script><script src="appearance/launcher.js" defer></script>
+</head><body class=""><a class="skip" href="#main">Skip to the page</a><svg hidden><symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol><symbol id="i-coast" viewBox="0 0 24 24"><path d="M2 20h20M4 20l5-13 3 6 3-9 5 16"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol></svg><header class="top"><div class="wrap"><a class="mark" href="index.html">Akaiwa <span class="ja" lang="ja">赤岩</span></a>
+<nav aria-label="Main"><a href="routes.html">Routes</a><a href="map.html" aria-current="page">Map</a><a href="access.html">Access</a>
+<button class="searchbtn"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search <kbd>/</kbd></button><button class="menubtn"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button></nav></div></header><nav class="bar" aria-label="Thumb bar"><a href="index.html"><svg class="ic" aria-hidden="true"><use href="#i-coast"/></svg>Coast</a><a href="routes.html"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Routes</a><button class="searchbtn"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Search</button><button class="menubtn"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button></nav><dialog id="menu" aria-label="Menu"><button class="x" aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button><nav><a href="index.html"><b>The coast</b><span>All walls in 3D, with the sun by the hour</span></a><a href="routes.html"><b>Routes</b><span>Every route, by grade, protection and zone</span></a><a href="map.html"><b>Map</b><span>Contours, aerial photo and directions</span></a><a href="access.html"><b>Access and safety</b><span>Getting there, hazards, seasons</span></a><a href="history.html"><b>History and words</b><span>1926 to 2014, and a glossary</span></a><a href="pages.html"><b>The original book</b><span>88 scanned pages</span></a></nav><button class="daynight"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span></span></button></dialog>
+<div id="sr" role="dialog" aria-modal="true" aria-label="Search"><div class="sbox"><div class="sfield"><input type="search" placeholder="Route, crag or grade" aria-label="Search in English, Japanese or by grade" autocomplete="off" spellcheck="false" enterkeyhint="go"><button class="x" aria-label="Close search"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="sres"></div></div></div>
+<dialog id="route" aria-label="Route"></dialog>
+<dialog id="lb" aria-label="Scan"><div class="stage"><img alt=""></div><p class="wait" role="status"></p><div class="lt"><p></p><button aria-label="Close scan"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="lb"><button data-go="-1" aria-label="Scan before"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><button data-z="-1" aria-label="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><button data-z="1" aria-label="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button data-go="1" aria-label="Next scan"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div></dialog><main id="main"><div class="wrap head" style="padding-bottom:30px"><h1>Map</h1><p>10 pins. Tap one for its routes and directions. For the walls in relief, <a href="index.html">open the coast</a>.</p></div>
+<div class="wrap"><div class="mapfilter"><span class="lbl">Show crags with</span><button class="chip p-sport" data-v="sport" aria-pressed="false">Sport routes</button><button class="chip p-trad" data-v="trad" aria-pressed="false">Trad routes</button><button class="chip p-boulder" data-v="boulder" aria-pressed="false">Boulders</button></div><div class="mapbox"><div id="map"></div><div id="mapinfo" aria-live="polite"><h3>Tap a pin</h3><p>Its crags, their routes and the way there appear here.</p></div></div><script src="vendor/leaflet.js"></script><script>window.MAPPTS=[{"lat": 43.235890213595994, "lng": 140.99169552326202, "c": "#0C1F2A", "a": "exact", "park": true, "n": "Akaiwa Pass parking", "z": "Start here. The crags below are close to this point", "items": [{"n": "Kannon-iwa", "u": "zone-koganto.html#kannon", "r": "2 routes", "pro": {"trad": 2, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Tricouni Rock", "u": "zone-koganto.html#tricouni", "r": "5 routes", "pro": {"trad": 3, "sport": 2, "mixed": 0, "toprope": 0, "boulder": 0}}]}, {"lat": 43.236949, "lng": 140.989105, "c": "#5DA33C", "a": "exact", "z": "Naka-Akaiwa", "items": [{"n": "Tobira", "u": "zone-naka.html#tobira", "r": "8 routes", "pro": {"trad": 2, "sport": 6, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Naka-Chimney", "u": "zone-naka.html#naka-chimney", "r": "2 routes", "pro": {"trad": 2, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Naka-Risu", "u": "zone-naka.html#naka-risu", "r": "2 routes", "pro": {"trad": 2, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Double Band", "u": "zone-naka.html#double-band", "r": "3 routes", "pro": {"trad": 3, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Kani-iwa", "u": "zone-naka.html#kani-iwa", "r": "9 routes", "pro": {"trad": 0, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 9}}], "pro": {"trad": 9, "sport": 6, "mixed": 0, "toprope": 0, "boulder": 9}, "n": "5 crags, Naka-Akaiwa"}, {"lat": 43.23697879831703, "lng": 140.98844323669013, "c": "#5DA33C", "a": "exact", "z": "Naka-Akaiwa", "items": [{"n": "Oku-Risu", "u": "zone-naka.html#oku-risu", "r": "8 routes", "pro": {"trad": 6, "sport": 1, "mixed": 0, "toprope": 1, "boulder": 0}}, {"n": "Karasu-iwa", "u": "zone-naka.html#karasu-iwa", "r": "3 routes", "pro": {"trad": 0, "sport": 1, "mixed": 0, "toprope": 2, "boulder": 0}}, {"n": "Oku-Chimney", "u": "zone-naka.html#oku-chimney", "r": "11 routes", "pro": {"trad": 7, "sport": 4, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Fireman", "u": "zone-naka.html#fireman", "r": "5 routes", "pro": {"trad": 0, "sport": 3, "mixed": 0, "toprope": 2, "boulder": 0}}], "pro": {"trad": 13, "sport": 9, "mixed": 0, "toprope": 5, "boulder": 0}, "n": "4 crags, Naka-Akaiwa"}, {"lat": 43.236867, "lng": 140.985918, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "West Wall main face", "u": "zone-west.html#west-wall", "r": "6 routes", "pro": {"trad": 3, "sport": 3, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Lizard Cave", "u": "zone-west.html#lizard", "r": "6 routes", "pro": {"trad": 1, "sport": 5, "mixed": 0, "toprope": 0, "boulder": 0}}], "pro": {"trad": 4, "sport": 8, "mixed": 0, "toprope": 0, "boulder": 0}, "n": "2 crags, West Wall"}, {"lat": 43.23664650847416, "lng": 140.985775656414, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "Nishi-Oku Wall & Red Wall", "u": "zone-west.html#nishi-oku", "r": "18 routes", "pro": {"trad": 5, "sport": 11, "mixed": 1, "toprope": 1, "boulder": 0}}], "pro": {"trad": 5, "sport": 11, "mixed": 1, "toprope": 1, "boulder": 0}, "n": "Nishi-Oku Wall & Red Wall"}, {"lat": 43.236629, "lng": 140.985564, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "Crystal Face & Right Wall", "u": "zone-west.html#crystal", "r": "12 routes", "pro": {"trad": 2, "sport": 10, "mixed": 0, "toprope": 0, "boulder": 0}}], "pro": {"trad": 2, "sport": 10, "mixed": 0, "toprope": 0, "boulder": 0}, "n": "Crystal Face & Right Wall"}, {"lat": 43.236226, "lng": 140.986755, "c": "#2E7FBF", "a": "exact", "z": "West Wall", "items": [{"n": "44 Face", "u": "zone-west.html#face44", "r": "12 routes", "pro": {"trad": 0, "sport": 11, "mixed": 1, "toprope": 0, "boulder": 0}}, {"n": "Hakoniwa", "u": "zone-west.html#hakoniwa", "r": "6 routes", "pro": {"trad": 0, "sport": 6, "mixed": 0, "toprope": 0, "boulder": 0}}], "pro": {"trad": 0, "sport": 17, "mixed": 1, "toprope": 0, "boulder": 0}, "n": "2 crags, West Wall"}, {"lat": 43.235918, "lng": 140.99522, "c": "#E2872A", "a": "exact", "z": "Eastern Small Towers", "items": [{"n": "Yondan Terrace", "u": "zone-koganto.html#yondan", "r": "5 routes", "pro": {"trad": 4, "sport": 0, "mixed": 0, "toprope": 1, "boulder": 0}}, {"n": "Koneko-iwa", "u": "zone-koganto.html#koneko", "r": "1 route", "pro": {"trad": 1, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Neko-iwa", "u": "zone-koganto.html#neko", "r": "2 routes", "pro": {"trad": 1, "sport": 1, "mixed": 0, "toprope": 0, "boulder": 0}}], "pro": {"trad": 6, "sport": 1, "mixed": 0, "toprope": 1, "boulder": 0}, "n": "3 crags, Eastern Small Towers"}, {"lat": 43.236763390485606, "lng": 140.99668380710972, "c": "#E2872A", "a": "exact", "z": "Eastern Small Towers", "items": [{"n": "Uma-no-Se", "u": "zone-koganto.html#uma", "r": "4 routes", "pro": {"trad": 4, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Pinnacle Ridge", "u": "zone-koganto.html#pinnacle", "r": "4 routes", "pro": {"trad": 4, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "East Chimney Rock", "u": "zone-koganto.html#east-chimney", "r": "10 routes", "pro": {"trad": 7, "sport": 2, "mixed": 0, "toprope": 1, "boulder": 0}}, {"n": "Nakayama Hang", "u": "zone-koganto.html#nakayama", "r": "2 routes", "pro": {"trad": 0, "sport": 0, "mixed": 0, "toprope": 2, "boulder": 0}}, {"n": "Right face", "u": "zone-bigwall.html#bigwall-right", "r": "8 routes", "pro": {"trad": 8, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Left face", "u": "zone-bigwall.html#bigwall-left", "r": "4 routes", "pro": {"trad": 3, "sport": 1, "mixed": 0, "toprope": 0, "boulder": 0}}], "pro": {"trad": 26, "sport": 3, "mixed": 0, "toprope": 3, "boulder": 0}, "n": "6 crags, Eastern Small Towers"}, {"lat": 43.23740919404968, "lng": 140.99974144564766, "c": "#D33F58", "a": "exact", "z": "Eastern Towers & Ridges", "items": [{"n": "Table Ridge", "u": "zone-ridges.html#table", "r": "4 routes", "pro": {"trad": 4, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Ebisu-iwa", "u": "zone-ridges.html#ebisu", "r": "2 routes", "pro": {"trad": 2, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Daikoku-iwa", "u": "zone-ridges.html#daikoku", "r": "4 routes", "pro": {"trad": 3, "sport": 1, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Fudō Ridge", "u": "zone-ridges.html#fudo", "r": "8 routes", "pro": {"trad": 3, "sport": 5, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Minazuki Ridge", "u": "zone-ridges.html#minazuki-ridge", "r": "8 routes", "pro": {"trad": 4, "sport": 4, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Minazuki Face", "u": "zone-ridges.html#minazuki-face", "r": "6 routes", "pro": {"trad": 0, "sport": 6, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Maten Ridge", "u": "zone-ridges.html#maten", "r": "7 routes", "pro": {"trad": 7, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Mado-iwa Ridge", "u": "zone-ridges.html#mado", "r": "7 routes", "pro": {"trad": 7, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Hachi-Honey Ridge", "u": "zone-ridges.html#hachihoney", "r": "3 routes", "pro": {"trad": 3, "sport": 0, "mixed": 0, "toprope": 0, "boulder": 0}}, {"n": "Majin-iwa", "u": "zone-ridges.html#majin", "r": "2 routes", "pro": {"trad": 0, "sport": 2, "mixed": 0, "toprope": 0, "boulder": 0}}], "pro": {"trad": 33, "sport": 18, "mixed": 0, "toprope": 0, "boulder": 0}, "n": "10 crags, Eastern Towers & Ridges"}];</script><script>
 (function(){
-  var PCOL={sport:'#17629E',trad:'#C8202A',mixed:'#7A4FA3',boulder:'#8C3A22',toprope:'#0F8C7A'};
+  var PCOL={sport:'#155C96',trad:'#C8202A',mixed:'#7A4FA3',boulder:'#8C3A22',toprope:'#0F8C7A'};
   var el=document.getElementById('map');
   if(!el||typeof L==='undefined')return;
   var pts=window.MAPPTS||[];
   if(!pts.length)return;
   var filter=null, markers=[];
   var map=L.map(el,{scrollWheelZoom:false});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(map);
+  var gsi='<a href="https://maps.gsi.go.jp/development/ichiran.html">\u56fd\u571f\u5730\u7406\u9662 / GSI Japan</a>';
+  // the GSI tiles lie in this site (src/tiles.py), so the map asks no other server and works without signal
+  var box=L.latLngBounds([43.2285,140.9760],[43.2435,141.0085]), fine=L.Browser.retina;
+  function gsiLayer(n){return L.tileLayer('tiles/'+n+'/{z}/{x}/{y}.webp',{minZoom:13,maxZoom:18,minNativeZoom:fine?13:14,maxNativeZoom:fine?16:17,tileSize:fine?128:256,zoomOffset:fine?1:0,bounds:box,attribution:gsi})}
+  function hold(on){map.setMaxBounds(on?box:null);map.setMinZoom(on?14:0)}
+  var bases={'Contours':gsiLayer('std'),'Aerial photo':gsiLayer('seamlessphoto'),
+    'Streets':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'})};
+  bases['Contours'].addTo(map); L.control.layers(bases,null,{collapsed:false,position:'bottomleft'}).addTo(map);
 
-  var group=[];
+  var group=[], chosen=null, info=document.getElementById('mapinfo'), empty=info.innerHTML;
+  function show(){
+    info.innerHTML=chosen?chosen.__say(filter):empty;
+    markers.forEach(function(m){ var e=m.getElement(); if(e) e.classList.toggle('chosen',m===chosen) });
+  }
   pts.forEach(function(p){
     var icon=L.divIcon({
-      className:'', iconSize:[16,16], iconAnchor:[8,8],
+      className:'', iconSize:[24,24], iconAnchor:[12,12],
       html:'<div class="mpin '+(p.a==='exact'?'':'approx')+(p.park?' park':'')+'" style="background:'+p.c+'"></div>'
     });
     var m=L.marker([p.lat,p.lng],{icon:icon,title:p.n,zIndexOffset:(p.park?1000:0),riseOnHover:true}).addTo(map);
     m.__pro=p.pro||{}; m.__park=!!p.park; markers.push(m);
     m.__zc=p.c;
-    m.__mkpopup=function(flt){
-    var body='<b>'+p.n+'</b>';
+    m.__say=function(flt){
+    var body='<h3>'+p.n+'</h3>';
     if(p.z) body+='<div class="acc">'+p.z+'</div>';
     if(p.pro&&(p.pro.trad||p.pro.sport||p.pro.mixed)){
       var bits=[];
-      if(p.pro.sport) bits.push('<span class="pbadge p-sport">'+p.pro.sport+' sport</span>');
-      if(p.pro.trad)  bits.push('<span class="pbadge p-trad">'+p.pro.trad+' trad</span>');
-      if(p.pro.mixed) bits.push('<span class="pbadge p-mixed">'+p.pro.mixed+' mixed</span>');
+      if(p.pro.sport) bits.push('<span class="pro p-sport">'+p.pro.sport+' sport</span>');
+      if(p.pro.trad)  bits.push('<span class="pro p-trad">'+p.pro.trad+' trad</span>');
+      if(p.pro.mixed) bits.push('<span class="pro p-mixed">'+p.pro.mixed+' mixed</span>');
       body+='<div style="margin:6px 0 0;display:flex;gap:4px;flex-wrap:wrap">'+bits.join('')+'</div>';
     }
     var items=p.items||[];
@@ -100,15 +77,17 @@
         return '<li><a href="'+i.u+'">'+i.n+'</a>'+ex+'</li>';
       }).join('')+'</ul>';
     } else if(items.length===1&&items[0].u){
-      body+='<div style="margin-top:5px"><a href="'+items[0].u+'">Open routes &rarr;</a></div>';
+      body+='<div style="margin-top:5px"><a href="'+items[0].u+'">Open the routes</a></div>';
     }
-    body+='<div class="acc" style="margin-top:8px">'+(p.a==='exact'?'Verified coordinates':'Approximate — nearest reference point')+'</div>';
-    body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps &rarr;</a></div>';
+    body+='<div class="acc" style="margin-top:8px">'+(p.a==='exact'?'Verified coordinates':'Nearest known point')+'</div>';
+    body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps</a></div>';
     return body; };
-    m.bindPopup(m.__mkpopup(null),{maxWidth:290});
+    m.on('click',function(){ chosen=m; show() });
+    var dot=m.getElement(); dot.setAttribute('aria-label',p.n+(p.z?', '+p.z:''));
     group.push(m);
   });
-  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18));
+  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18)); hold(true);
+  map.on('baselayerchange',function(e){hold(e.name!=='Streets')});
 
   // trad / sport filtering on the map
   var fb=document.querySelectorAll('.mapfilter .chip');
@@ -121,22 +100,22 @@
       markers.forEach(function(m){
         var show = m.__park || !filter || (m.__pro[filter]>0);
         if(show){ if(!map.hasLayer(m)) m.addTo(map); }
-        else { if(map.hasLayer(m)) map.removeLayer(m); }
+        else { if(map.hasLayer(m)) map.removeLayer(m); if(chosen===m) chosen=null; }
         if(!m.__park){
           var d=m.getElement()&&m.getElement().querySelector('.mpin');
           if(d) d.style.background = filter ? (PCOL[filter]||m.__zc) : m.__zc;
         }
-        m.setPopupContent(m.__mkpopup(filter));
       });
+      show();
     });
   });
   map.once('focus',function(){map.scrollWheelZoom.enable()});
   el.addEventListener('click',function(){map.scrollWheelZoom.enable()});
 })();
-</script><footer><div class="wrap"><div class="fgrid">
-<div><h4>Source</h4><p>Translated from the <em>Akaiwa Climbing Guidebook</em> (赤岩クライミングガイドブック), published 31 July 2014 by the Akaiwa Guidebook Council, representative Atsuhiko Tonohira. ISBN 978-4-89391-720-1.</p></div>
-<div><h4>Rights</h4><p>The Council released the guidebook as free PDF data in March 2026 and has given permission for this English edition. Copyright remains with the original authors. Commercial use requires their permission: <a href="mailto:tonohira@hotmail.com">tonohira@hotmail.com</a>.</p></div>
-<div><h4>Warning</h4><p>Climbing at Akaiwa is dangerous. Much fixed protection is decades-old rusted iron, several walls are actively collapsing, and the guidebook records seven fatalities. Neither the original authors nor this translation accept any liability. Carry a rack, test everything, wear a helmet.</p></div>
-</div></div></footer>
-<div id="lb"><button class="x" aria-label="Close">&times;</button><img alt=""><div class="cap"></div></div>
-<script src="app.js"></script></body></html>
+</script><div class="maplegend"><span><i style="background:#5DA33C"></i>Naka-Akaiwa</span><span><i style="background:#2E7FBF"></i>West Wall</span><span><i style="background:#6B6478"></i>Three Rock Towers</span><span><i style="background:#E2872A"></i>Eastern Small Towers</span><span><i style="background:#D33F58"></i>Eastern Towers &amp; Ridges</span><span><i style="background:#8A5A32"></i>East Big Wall</span><span><i class="dash"></i>Nearest known point</span></div></div>
+<section class="block"><div class="wrap two"><h2>Getting to the pass</h2><div><p>Everything starts from the <a href="https://maps.google.com/?q=43.235890213595994,140.99169552326202" target="_blank" rel="noopener">Akaiwa Pass parking lot</a>, four kilometres north of central Otaru. From there the Otaru Nature Trail runs east to the small towers, the Big Wall and the ridges, and west to Naka-Akaiwa, the West Wall and the Three Towers.</p><p class="quiet">The guidebook contains only hand-drawn maps and no coordinates. Solid pins are verified crag coordinates; dashed pins mark the nearest confirmed reference point, with the crag description carrying the last hundred metres. Where several crags share one reference point they are grouped into a single pin. Nothing here is invented.</p><p><a class="btn" href="access.html">Read access and safety</a></p></div></div></section></main><footer><div class="wrap">
+<div><h2>Source</h2><p>Translated from the <em>Akaiwa Climbing Guidebook</em> (<span lang="ja">赤岩クライミングガイドブック</span>), published 31 July 2014 by the Akaiwa Guidebook Council, representative Atsuhiko Tonohira. ISBN 978-4-89391-720-1.</p></div>
+<div><h2>Rights</h2><p>The Council released the guidebook as free PDF data in March 2026 and has given permission for this English edition. Copyright remains with the original authors. Commercial use requires their permission: <a href="mailto:tonohira@hotmail.com">tonohira@hotmail.com</a>.</p></div>
+<div><h2>Warning</h2><p>Climbing at Akaiwa is dangerous. Much fixed protection is decades-old rusted iron, several walls are actively collapsing, and the guidebook records seven fatalities. Neither the original authors nor this translation accept any liability. Carry a rack, test everything, wear a helmet.</p></div>
+<div><h2>Relief</h2><p>Made from elevation and aerial photo tiles of <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院 / GSI Japan</a>, processed for this guide. Steep rock is coloured by rule, not photographed. Do not navigate by it.</p></div>
+</div></footer><script src="app.js"></script></body></html>

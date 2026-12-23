@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#06272E",
-  "background_color": "#F1F3EF",
+  "theme_color": "#071923",
+  "background_color": "#EBF0F1",
   "categories": [
     "sports",
     "travel",

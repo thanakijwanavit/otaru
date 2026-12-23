@@ -1,0 +1,242 @@
+{
+ "tobira": {
+  "img": "tobira.jpg",
+  "src": "naka-02.jpg",
+  "w": 641,
+  "h": 433,
+  "trad": true,
+  "sport": true
+ },
+ "naka-chimney": {
+  "img": "naka-chimney.jpg",
+  "src": "naka-03.jpg",
+  "w": 664,
+  "h": 584,
+  "trad": true,
+  "sport": false
+ },
+ "naka-risu": {
+  "img": "naka-risu.jpg",
+  "src": "naka-04.jpg",
+  "w": 625,
+  "h": 430,
+  "trad": true,
+  "sport": false
+ },
+ "double-band": {
+  "img": "double-band.jpg",
+  "src": "naka-05.jpg",
+  "w": 651,
+  "h": 604,
+  "trad": true,
+  "sport": false
+ },
+ "oku-risu": {
+  "img": "oku-risu.jpg",
+  "src": "naka-06.jpg",
+  "w": 643,
+  "h": 388,
+  "trad": true,
+  "sport": true
+ },
+ "oku-chimney": {
+  "img": "oku-chimney.jpg",
+  "src": "naka-08.jpg",
+  "w": 653,
+  "h": 540,
+  "trad": true,
+  "sport": true
+ },
+ "fireman": {
+  "img": "fireman.jpg",
+  "src": "naka-10.jpg",
+  "w": 623,
+  "h": 666,
+  "trad": false,
+  "sport": true
+ },
+ "kannon": {
+  "img": "kannon.jpg",
+  "src": "east-small-02.jpg",
+  "w": 538,
+  "h": 694,
+  "trad": true,
+  "sport": false
+ },
+ "tricouni": {
+  "img": "tricouni.jpg",
+  "src": "east-small-03.jpg",
+  "w": 1000,
+  "h": 503,
+  "trad": true,
+  "sport": true
+ },
+ "yondan": {
+  "img": "yondan.jpg",
+  "src": "east-small-05.jpg",
+  "w": 345,
+  "h": 598,
+  "trad": true,
+  "sport": false
+ },
+ "neko": {
+  "img": "neko.jpg",
+  "src": "east-small-07.jpg",
+  "w": 569,
+  "h": 572,
+  "trad": true,
+  "sport": true
+ },
+ "uma": {
+  "img": "uma.jpg",
+  "src": "east-small-08.jpg",
+  "w": 567,
+  "h": 525,
+  "trad": true,
+  "sport": false
+ },
+ "pinnacle": {
+  "img": "pinnacle.jpg",
+  "src": "east-small-10.jpg",
+  "w": 517,
+  "h": 566,
+  "trad": true,
+  "sport": false
+ },
+ "east-chimney": {
+  "img": "east-chimney.jpg",
+  "src": "east-small-11.jpg",
+  "w": 1000,
+  "h": 447,
+  "trad": true,
+  "sport": true
+ },
+ "table": {
+  "img": "table.jpg",
+  "src": "east-ridges-02.jpg",
+  "w": 1000,
+  "h": 570,
+  "trad": true,
+  "sport": true
+ },
+ "ebisu": {
+  "img": "ebisu.jpg",
+  "src": "east-ridges-04.jpg",
+  "w": 1000,
+  "h": 268,
+  "trad": true,
+  "sport": false
+ },
+ "daikoku": {
+  "img": "daikoku.jpg",
+  "src": "east-ridges-05.jpg",
+  "w": 1000,
+  "h": 399,
+  "trad": true,
+  "sport": true
+ },
+ "fudo": {
+  "img": "fudo.jpg",
+  "src": "east-ridges-07.jpg",
+  "w": 1000,
+  "h": 553,
+  "trad": true,
+  "sport": true
+ },
+ "minazuki-ridge": {
+  "img": "minazuki-ridge.jpg",
+  "src": "east-ridges-10.jpg",
+  "w": 490,
+  "h": 499,
+  "trad": true,
+  "sport": true
+ },
+ "maten": {
+  "img": "maten.jpg",
+  "src": "east-ridges-13.jpg",
+  "w": 1000,
+  "h": 659,
+  "trad": true,
+  "sport": true
+ },
+ "mado": {
+  "img": "mado.jpg",
+  "src": "east-ridges-15.jpg",
+  "w": 495,
+  "h": 915,
+  "trad": true,
+  "sport": false
+ },
+ "doryoku": {
+  "img": "doryoku.jpg",
+  "src": "three-towers-2.jpg",
+  "w": 1000,
+  "h": 330,
+  "trad": true,
+  "sport": false
+ },
+ "gakkari": {
+  "img": "gakkari.jpg",
+  "src": "three-towers-4.jpg",
+  "w": 1000,
+  "h": 351,
+  "trad": true,
+  "sport": false
+ },
+ "belgium": {
+  "img": "belgium.jpg",
+  "src": "three-towers-6.jpg",
+  "w": 476,
+  "h": 298,
+  "trad": true,
+  "sport": false
+ },
+ "bigwall-right": {
+  "img": "bigwall-right.jpg",
+  "src": "east-wall-topo-right-1.jpg",
+  "w": 618,
+  "h": 895,
+  "trad": true,
+  "sport": false
+ },
+ "bigwall-left": {
+  "img": "bigwall-left.jpg",
+  "src": "east-wall-topo-left-1.jpg",
+  "w": 739,
+  "h": 750,
+  "trad": true,
+  "sport": true
+ },
+ "west-wall": {
+  "img": "west-wall.jpg",
+  "src": "west-02.jpg",
+  "w": 1000,
+  "h": 654,
+  "trad": true,
+  "sport": true
+ },
+ "nishi-oku": {
+  "img": "nishi-oku.jpg",
+  "src": "west-04.jpg",
+  "w": 638,
+  "h": 729,
+  "trad": true,
+  "sport": true
+ },
+ "crystal": {
+  "img": "crystal.jpg",
+  "src": "west-08.jpg",
+  "w": 545,
+  "h": 384,
+  "trad": true,
+  "sport": true
+ },
+ "face44": {
+  "img": "face44.jpg",
+  "src": "west-09.jpg",
+  "w": 575,
+  "h": 295,
+  "trad": false,
+  "sport": true
+ }
+}

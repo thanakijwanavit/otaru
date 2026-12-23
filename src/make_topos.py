@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Generate the cropped topo diagrams and their route-line overlay layers.
 
-Reads the committed page scans from docs/img/full and writes to build/topo.
+Reads the committed page scans from docs/img/full and writes to docs/topo.
 Slow (OCR verification per crag), so it is a separate step from the site build.
 
     python src/make_topos.py
@@ -20,8 +20,8 @@ from topo import build as build_topos
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_FULL = os.path.join(ROOT, "docs", "img", "full")
-OUT = os.path.join(ROOT, "build", "topo")
-META = os.path.join(ROOT, "build", "topo_meta.json")
+OUT = os.path.join(ROOT, "docs", "topo")
+META = os.path.join(ROOT, "src", "topo_meta.json")
 
 # Crags whose first image is not the topo diagram (a photo or a rotated
 # fold-out), so a better source page is named explicitly.

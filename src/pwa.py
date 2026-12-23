@@ -12,11 +12,9 @@ import os
 
 APP_NAME = "Akaiwa Climbing Guide"
 APP_SHORT = "Akaiwa"
-THEME = "#06272E"
-BG = "#F1F3EF"
+THEME = "#071923"
+BG = "#EBF0F1"
 
-# Bump when cached assets change, or phones keep serving the old build.
-CACHE_VERSION = "akaiwa-v1"
 
 
 def manifest(icons):
@@ -51,7 +49,7 @@ HEAD_TAGS = """<link rel="manifest" href="manifest.webmanifest">
 """.format(theme=THEME, short=APP_SHORT)
 
 
-def service_worker(precache):
+def service_worker(precache, mark):
     """precache: list of URLs cached at install time."""
     return """/* Akaiwa guide service worker.
    Precaches the guide itself so it works with no signal at the crag.
@@ -119,7 +117,7 @@ self.addEventListener('fetch', e => {
     }
   })());
 });
-""" % (CACHE_VERSION, json.dumps(precache, indent=0))
+""" % ("akaiwa-" + mark, json.dumps(precache, indent=0))
 
 
 REGISTER_JS = """
@@ -127,7 +125,7 @@ REGISTER_JS = """
 (function(){
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
+      setTimeout(function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }, 6000);
     });
   }
   function flag(){
@@ -147,45 +145,21 @@ REGISTER_JS = """
 })();
 """
 
-PWA_CSS = """
-/* offline indicator */
-#offbar{position:fixed;left:0;right:0;bottom:0;z-index:120;background:var(--rock);color:#fff;
-  font-family:var(--fm);font-size:11.5px;letter-spacing:.06em;text-align:center;padding:7px 10px}
-@media(display-mode:standalone){
-  /* installed on a phone home screen: keep clear of the home indicator */
-  body{padding-bottom:env(safe-area-inset-bottom)}
-  .mast{padding-top:env(safe-area-inset-top)}
-}
-"""
-
 
 def make_icons(out_dir, sizes=(32, 96, 180, 192, 512)):
-    """Generate app icons. Simple, high-contrast, legible at 32px."""
+    """The app icon: the towers of Akaiwa in front of a low sun. Drawn large, then scaled."""
     from PIL import Image, ImageDraw
     os.makedirs(out_dir, exist_ok=True)
+    big = Image.new("RGB", (1024, 1024), THEME)
+    d = ImageDraw.Draw(big)
+    d.ellipse([470, 190, 830, 550], fill="#FFC53A")
+    d.polygon([(0, 1024), (0, 640), (120, 560), (205, 300), (290, 540), (360, 470), (470, 210), (590, 560), (700, 640), (800, 520), (900, 700), (1024, 760), (1024, 1024)], fill="#EBF0F1")
+    d.polygon([(205, 300), (290, 540), (250, 760), (180, 1024), (0, 1024), (0, 900), (150, 640)], fill="#B9C8CE")
+    d.polygon([(470, 210), (590, 560), (560, 1024), (380, 1024), (440, 700)], fill="#B9C8CE")
+    d.rectangle([0, 860, 1024, 1024], fill="#155C96")
     icons = []
     for s in sizes:
-        im = Image.new("RGB", (s, s), THEME)
-        d = ImageDraw.Draw(im)
-        # A stylised rock profile: the Akaiwa skyline against the sea.
-        m = s / 512.0
-        sea = [(0, 512), (512, 512), (512, 430), (0, 430)]
-        d.polygon([(x * m, y * m) for x, y in sea], fill="#0C3A44")
-        rock = [(40, 430), (150, 250), (205, 300), (285, 120),
-                (350, 245), (405, 190), (472, 430)]
-        d.polygon([(x * m, y * m) for x, y in rock], fill="#8C3A22")
-        # the red route line the guidebook draws on its topos
-        line = [(285, 140), (270, 220), (300, 280), (275, 350), (295, 425)]
-        pts = [(x * m, y * m) for x, y in line]
-        d.line(pts, fill="#E85D4A", width=max(2, int(14 * m)), joint="curve")
-        for p in (pts[0], pts[-1]):
-            r = max(2, int(11 * m))
-            d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r],
-                      outline="#FFFFFF", width=max(1, int(5 * m)))
-        p = os.path.join(out_dir, f"icon-{s}.png")
-        im.save(p, "PNG", optimize=True)
+        big.resize((s, s), Image.Resampling.LANCZOS).save(os.path.join(out_dir, f"icon-{s}.png"), "PNG", optimize=True)
         if s >= 96:
-            icons.append({"src": f"icons/icon-{s}.png", "sizes": f"{s}x{s}",
-                          "type": "image/png",
-                          "purpose": "any maskable" if s in (192, 512) else "any"})
+            icons.append({"src": f"icons/icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png", "purpose": "any maskable" if s in (192, 512) else "any"})
     return icons

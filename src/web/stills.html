@@ -1,0 +1,7 @@
+<!doctype html><meta name=viewport content="width=device-width"><link rel="icon" href="data:,"><style>body{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas></canvas>
+<script type=module>import {start} from './coast.js'
+const g=await(await fetch('guide.json')).json()
+window.at=c=>g.places.find(p=>p.crags.includes(c)).id
+window.c=await start(document.querySelector('canvas'),{places:g.places,still:true})
+window.pins=()=>Object.fromEntries(g.places.map(p=>{const q=c.project(p.id);return[p.id,[+(q.x/innerWidth).toFixed(4),+(q.y/innerHeight).toFixed(4)]]}))
+window.ready=1</script>
