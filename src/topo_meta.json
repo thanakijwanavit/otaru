@@ -225,16 +225,16 @@
 },
 "bigwall-right": {
 "img": "bigwall-right.jpg",
-"w": 950,
-"h": 1115,
+"w": 1115,
+"h": 950,
 "trad": true,
 "sport": false,
 "src": "east-wall-topo-right-1.jpg"
 },
 "bigwall-left": {
 "img": "bigwall-left.jpg",
-"w": 915,
-"h": 1102,
+"w": 1102,
+"h": 915,
 "trad": true,
 "sport": true,
 "src": "east-wall-topo-left-1.jpg"

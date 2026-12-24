@@ -40,7 +40,7 @@ BOXES = {
     "east-chimney": (60, 235, 1480, 850), "table": (50, 90, 1480, 1000), "ebisu": (60, 140, 705, 985), "daikoku": (60, 95, 1430, 985),
     "fudo": (None, 104, None, None), "minazuki-ridge": (80, 110, 725, 995), "maten": (None, 90, None, None), "mado": (75, 98, 650, 1000),
     "doryoku": (55, 85, 1465, 1015), "gakkari": (95, 140, 1430, 1015), "belgium": (75, 190, 680, 985),
-    "bigwall-left": (85, 60, 1000, None), "bigwall-right": (60, 60, 1010, None), "nishi-oku": (None, 168, None, None),
+    "bigwall-left": (60, 75, 1162, 990), "bigwall-right": (60, 65, 1175, 1015), "nishi-oku": (None, 168, None, None),
     "crystal": (105, 148, 650, 815), "face44": (850, 230, 1425, 775),
 }
 
