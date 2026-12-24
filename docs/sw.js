@@ -1,7 +1,7 @@
 /* Akaiwa guide service worker.
    Precaches the guide itself so it works with no signal at the crag.
    Full-resolution scans (img/full/*) are cached on demand instead. */
-const VERSION = 'akaiwa-cd29f28d94';
+const VERSION = 'akaiwa-2b5391d80f';
 const CORE = [
 "access.html",
 "app.js",
@@ -78,6 +78,7 @@ const CORE = [
 "img/web/east-small-11.jpg",
 "img/web/east-small-12.jpg",
 "img/web/east-small-13.jpg",
+"img/web/east-wall-1-page.jpg",
 "img/web/east-wall-1.jpg",
 "img/web/east-wall-2.jpg",
 "img/web/east-wall-3.jpg",
@@ -116,6 +117,7 @@ const CORE = [
 "img/web/naka-09.jpg",
 "img/web/naka-10.jpg",
 "img/web/naka-11.jpg",
+"img/web/three-towers-1-page.jpg",
 "img/web/three-towers-1.jpg",
 "img/web/three-towers-2.jpg",
 "img/web/three-towers-3.jpg",

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Builds the Otaru Akaiwa static site from src/data.py, src/web/ and src/coast/ into docs/."""
 import hashlib, html, json, os, re, shutil
+from PIL import Image
 from data import ZONES, PAGES, TIMELINE, GLOSSARY, PARKING
 from mapjs import MAP_JS
 from protection import annotate, PRO_LABEL, PRO_ORDER
@@ -112,6 +113,13 @@ def still(name, alt="", lazy=True, tall_only=False):
 
 def figs(imgs):
     return '<div class="figs">' + "".join(f'<figure class="fig"><img src="img/web/{f}" data-full="img/full/{f}" alt="{c}" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in imgs) + "</div>" if imgs else ""
+
+def opener(z):
+    """The book opens each zone on a right-hand page; the left half of the scan is empty paper. Shown is the page, the full scan stays one click away."""
+    f = z["hero"].replace(".jpg", "-page.jpg"); scan = Image.open(os.path.join(IMG, "full", z["hero"])).convert("RGB"); w, h = scan.size
+    scan.crop((round(w * .507), 5, w - 5, h - 3)).save(os.path.join(IMG, "web", f), quality=86)
+    c = plain(z["en"]) + ", from the book"
+    return f'<figure class="fig opener"><img src="img/web/{f}" data-full="img/full/{z["hero"]}" alt="{c}" loading="lazy"><figcaption>{c}</figcaption></figure>'
 
 def route_rows(crag, zone, with_zone=False):
     out = []
@@ -302,7 +310,7 @@ def build():
         cap = "" if points else "The book gives no coordinates for these towers. The picture shows the coast west of the pass."
         p = head(f"{z['en']} {z['ja']}, Akaiwa climbing guide", plain(z["lede"]), name, '<link rel="stylesheet" href="vendor/leaflet.css">' if points else "", "over") + bars(name)
         p += f"""<main id="main"><section class="zhero">{still(z["id"], f"Relief of the coast at {plain(z['en'])}", lazy=False)}<div class="wrap"><h1><span class="ja" lang="ja">{z['ja']}</span>{z['en']}</h1><p>{z['lede']}</p><p class="cap">{cap} Relief: {GSI}</p></div></section>
-<section class="block"><div class="wrap two"><div>{z['intro']}</div>{box or figs([(z['hero'], plain(z['en']) + ', from the book')])}</div></section>
+<section class="block"><div class="wrap two"><div>{z['intro']}</div>{box or opener(z)}</div></section>
 <section class="block" style="padding-top:0"><div class="wrap"><h2>{plural(count(z), "route")} by grade</h2>{histogram([r for c in z["crags"] for r in c["routes"]])}<div class="key">{"".join(pro(k) for k in PRO_ORDER if any(c["pro_tally"][k] for c in z["crags"]))}</div><p class="fcount" id="fcount" aria-live="polite"></p></div></section>
 <section class="block" style="padding-top:0"><div class="wrap">{''.join(blocks)}</div></section>"""
         if points: p += f'<section class="block"><div class="wrap"><h2>Where the crags are</h2>{map_filter()}{map_block(points, True)}<div class="maplegend"><span><i style="background:{z["color"]}"></i>{z["en"]}</span><span><i style="background:#0C1F2A"></i>Parking</span><span><i class="dash"></i>Nearest known point</span><a href="map.html">All zones on one map</a></div></div></section>'
