@@ -1,7 +1,7 @@
 /* Akaiwa guide service worker.
    Precaches the guide itself so it works with no signal at the crag.
    Full-resolution scans (img/full/*) are cached on demand instead. */
-const VERSION = 'akaiwa-4c31fa01ed';
+const VERSION = 'akaiwa-f28f8cb3c7';
 const CORE = [
 "access.html",
 "app.js",

@@ -64,11 +64,16 @@
   // the GSI tiles lie in this site (src/tiles.py), so the map asks no other server and works without signal
   var box=L.latLngBounds([43.2285,140.9760],[43.2435,141.0085]), fine=L.Browser.retina;
   function gsiLayer(n){return L.tileLayer('tiles/'+n+'/{z}/{x}/{y}.webp',{minZoom:13,maxZoom:18,minNativeZoom:fine?13:14,maxNativeZoom:fine?16:17,tileSize:fine?128:256,zoomOffset:fine?1:0,bounds:box,attribution:gsi})}
-  function hold(on){map.setMaxBounds(on?box:null);map.setMinZoom(on?14.5:0)}
   var bases={'Contours':gsiLayer('std'),'Aerial photo':gsiLayer('seamlessphoto'),
-    'Streets':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'})};
-  bases['Contours'].addTo(map); L.control.layers(bases,null,{collapsed:false,position:'bottomleft'}).addTo(map);
-
+    'Streets':gsiLayer('pale')};
+  bases['Contours'].addTo(map);
+  var layers=L.control.layers(bases,null,{collapsed:false,position:'bottomleft'}).addTo(map);
+  var narrow=matchMedia('(max-width:800px)'), control=layers.getContainer(), corner=control.parentNode;
+  function placeLayers(){
+    if(narrow.matches) el.after(control);
+    else corner.appendChild(control);
+  }
+  placeLayers(); narrow.addEventListener('change',placeLayers);
   var group=[], chosen=null, info=document.getElementById('mapinfo'), empty=info.innerHTML;
   function show(){
     info.innerHTML=chosen?chosen.__say(filter):empty;
@@ -105,10 +110,13 @@
     body+='<div class="acc" style="margin-top:8px">'+(p.a==='exact'?'Verified coordinates':'Nearest known point')+'</div>';
     body+='<div style="margin-top:6px"><a href="https://maps.google.com/?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener">Directions in Google Maps</a></div>';
     return body; };
-    m.on('click',function(){ chosen=m; show() });
+    m.on('click',function(){
+      chosen=m; show();
+      if(narrow.matches) info.scrollIntoView({block:'center'});
+    });
     group.push(m);
   });
-  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18)); hold(true);
+  map.fitBounds(L.featureGroup(group).getBounds().pad(0.18)); map.setMaxBounds(box); map.setMinZoom(14.5);
   // pins closer than a fingertip step aside; a thin line leads to the true point
   var leads=L.layerGroup().addTo(map);
   function spread(){
@@ -122,7 +130,6 @@
       if(q[i].distanceTo(o[i])>5&&map.hasLayer(m)){ L.polyline([m.__at,to],{color:'#0C1F2A',weight:2,interactive:false}).addTo(leads); L.circleMarker(m.__at,{radius:3,color:'#0C1F2A',fillOpacity:1,weight:1,interactive:false}).addTo(leads) } });
   }
   spread(); show(); map.on('zoomend',spread);
-  map.on('baselayerchange',function(e){hold(e.name!=='Streets')});
 
   // trad / sport filtering on the map
   var fb=document.querySelectorAll('.mapfilter .chip');

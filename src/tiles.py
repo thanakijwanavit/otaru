@@ -1,5 +1,5 @@
 """Fetch the GSI map tiles around the cliffs once, so the map is served from the site itself and works offline.
-  uv run -q --with pillow python src/tiles.py     writes src/tiles/{std,seamlessphoto}/z/x/y.webp"""
+  uv run -q --with pillow python src/tiles.py     writes src/tiles/{std,pale,seamlessphoto}/z/x/y.webp"""
 import io, math, os, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
@@ -17,6 +17,7 @@ def jobs():
         for x in range(x0, x1 + 1):
             for y in range(y0, y1 + 1):
                 yield "std", "png", z, x, y
+                yield "pale", "png", z, x, y
                 yield "seamlessphoto", "jpg", z, x, y
 
 def get(job):

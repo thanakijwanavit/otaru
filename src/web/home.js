@@ -84,7 +84,10 @@ day(); hour.value = 17.5; sun(); chart()
 
 /* ---- list of walls ---- */
 const X = '<svg class="ic"><use href="#i-x"/></svg>'
-function head(name, ja, up) { title.innerHTML = name + (ja ? `<span class="ja" lang="ja">${ja}</span>` : ''); back.hidden = !up; back.onclick = up; body.scrollTop = 0 }
+function head(name, ja, up) {
+  panel.classList.toggle('tall', !!up)
+  title.innerHTML = name + (ja ? `<span class="ja" lang="ja">${ja}</span>` : ''); back.hidden = !up; back.onclick = up; body.scrollTop = 0
+}
 function open() { return document.body.classList.contains('exploring') }
 // without 3D the hour picks one of five pictures of the same coast
 function light() { const [a, b] = guide.day[month.value - 1], h = +hour.value; return h < a + 1.75 ? '-dawn' : h > b + .3 ? '-blue' : h > b - .6 ? '-dusk' : h < b - 3.5 ? '-noon' : '' }
