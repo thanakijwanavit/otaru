@@ -1,0 +1,17 @@
+set -eu
+mkdir -p result convert/bake/inputs
+npm ci --no-fund --no-audit
+cp -R docs site
+(cd convert; npm ci --no-fund --no-audit; npm install --no-save --no-fund --no-audit three@0.188.0; node guide.mjs)
+python3 -m http.server 18768 --bind 127.0.0.1 -d site >result/http.log 2>&1 &
+server=$!
+trap 'kill "$server"' EXIT
+node capture.mjs before
+bash convert/bake/bake.sh "$PWD/result"
+cp convert/bake/tables/otaru.json site/run/shaders.json
+cp site/run/shaders.json result/
+cp site/coast.mjs result/
+mv result/otaru.programs result/first.programs
+node capture.mjs after
+cd result
+../bloodport compare https://otaru-climbing.tenxor.sh/ http://127.0.0.1:18768/
