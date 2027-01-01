@@ -1,3 +1,6 @@
+import {dirname} from 'node:path'
+import {gzipSync} from 'node:zlib'
+import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {build} from 'esbuild'
 import {TB,WORDS} from './tb.mjs'
@@ -25,10 +28,26 @@ const math='export default new WebAssembly.Instance(new WebAssembly.Module(Uint8
 fs.writeFileSync('../site/guide.mjs',math)
 fs.writeFileSync('guide-math.js',"export {default} from './guide.mjs'")
 const core={name:'controls',setup(b){
+ b.onLoad({filter:/threeblood\/world\.js$/},({path})=>{
+  const src=fs.readFileSync(path,'utf8')
+  const line="fetch(new URL('run/shaders.json', document.baseURI)).then(r => { if (!r.ok) throw Error('No baked programs'); return r.json() })"
+  assert.ok(src.includes(line))
+  return {contents:src.replace(line,"fetch(new URL('run/shaders.bin',document.baseURI)).then(r=>{if(!r.ok)throw Error('No baked programs');return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()})"),loader:'js',resolveDir:dirname(path)}
+ })
  b.onResolve({filter:/^three\/src\/Three.Core.js$/},()=>({path:require.resolve('three/src/Three.Core.js')}))
 }}
 await build({...TB,plugins:[core,...TB.plugins],entryPoints:['coast.js'],bundle:true,format:'esm',minify:true,define:WORDS,external:['./guide.mjs'],outfile:'../site/coast.mjs'})
 fs.copyFileSync('../home.js','../site/home.js')
 fs.rmSync('../site/coast.js')
 fs.cpSync('run','../site/run/threeblood',{recursive:true})
-fs.writeFileSync('../site/run/shaders.json','{}')
+const dir='../site/run/threeblood/'
+const loader=fs.readFileSync(dir+'app.js','utf8')
+const request="fetch(new URL('./app.wasm',import.meta.url))"
+assert.ok(loader.includes(request))
+fs.writeFileSync(dir+'app.js',loader.replace(request,`fetch(new URL('./app.bin',import.meta.url)).then(r=>{
+ if(!r.ok)throw Error('Missing ThreeBlood module')
+ return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':'application/wasm'}})
+})`))
+fs.writeFileSync(dir+'app.bin',gzipSync(fs.readFileSync(dir+'app.wasm'),{level:9}))
+fs.unlinkSync(dir+'app.wasm')
+fs.writeFileSync('../site/run/shaders.bin',gzipSync('{}'))
