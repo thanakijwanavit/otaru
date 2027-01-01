@@ -12,6 +12,7 @@ cp convert/bake/tables/otaru.json site/run/shaders.json
 cp site/run/shaders.json result/
 cp site/coast.mjs result/
 mv result/otaru.programs result/first.programs
+node offline.mjs
 node capture.mjs after
 python3 -m http.server 18771 --bind 127.0.0.1 -d docs >result/source.log 2>&1 &
 reference=$!
