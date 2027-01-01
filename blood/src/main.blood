@@ -1,0 +1,42 @@
+namespace guide
+pub fn main() {}
+
+@export("room")
+pub fn room(hour: f64) -> u32 {
+    if hour < 5.0 { return 3u32 }
+    if hour < 9.0 { return 7u32 }
+    if hour < 17.0 { return 12u32 }
+    if hour < 21.5 { return 18u32 }
+    3u32
+}
+@export("kit")
+pub fn kit(event: u32, first: u32) -> u32 {
+    if event != 0u32 { return 2u32 }
+    if first != 0u32 { 0u32 } else { 1u32 }
+}
+@export("hit")
+pub fn hit(x: f64, y: f64) -> u32 {
+    if x*x + y*y < 3844.0 { 1u32 } else { 0u32 }
+}
+@export("step")
+pub fn step(distance: f64, slot: f64, count: u32) -> u32 {
+    let pos = distance / slot + 0.5
+    if pos <= 0.0 { return 0u32 }
+    let n = pos.to_u32()
+    if n > count { count } else { n }
+}
+@export("ease")
+pub fn ease(p: f64) -> f64 {
+    if p < 0.5 { return 4.0 * p * p * p }
+    let t = 2.0 - 2.0 * p
+    1.0 - t*t*t / 2.0
+}
+@export("bound")
+pub fn bound(x: f64, lo: f64, hi: f64) -> f64 {
+    if x < lo { return lo }
+    if x > hi { hi } else { x }
+}
+@export("overlap")
+pub fn overlap(x: f64, y: f64, r: f64, b: f64, left: f64, top: f64, right: f64, bottom: f64) -> u32 {
+    if x < right && r > left && y < bottom && b > top { 1u32 } else { 0u32 }
+}

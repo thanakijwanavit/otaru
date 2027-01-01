@@ -1,0 +1,8 @@
+Package {
+ name: "guide"
+ src: "."
+ entry: "guide.main"
+ deps: []
+ caps: []
+ ffi: Ffi { symbols: ["room","kit","hit","step","ease","bound","overlap"] }
+}
