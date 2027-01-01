@@ -5,6 +5,8 @@ const hero = $('.coast'), canvas = $('.coast canvas'), layer = $('.pins'), panel
 const month = $('.sunbar select'), hour = $('.sunbar input'), clock = $('.sunbar output'), stills = JSON.parse($('#stills').textContent)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth <= 800
 const hhmm = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`
+const coastModule = !calm && navigator.gpu ? import('./coast.mjs') : null
+coastModule?.catch(() => {}) // handled when the guide is ready
 const guide = await load(), zones = guide.zones, pins = []
 let coast = null, shot = 'home', zone = null
 
@@ -122,9 +124,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.class
 addEventListener('resize', () => { measure(); draw() }); document.fonts.ready.then(() => { measure(); draw() }); measure(); draw()
 
 /* ---- 3D, when the phone can and the visitor wants movement ---- */
-if (!calm && navigator.gpu) {
+if (coastModule) {
   try {
-    const { start } = await import('./coast.mjs')
+    const { start } = await coastModule
     coast = await start(canvas, { small: phone(), places })
     sun(); rest(); measure(); coast.onpaint(draw)
     canvas.addEventListener('coastlost', () => { hero.classList.remove('live'); coast.pause(true); coast = null; draw() })
